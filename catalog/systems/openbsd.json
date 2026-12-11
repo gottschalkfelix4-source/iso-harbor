@@ -1,0 +1,46 @@
+{
+  "id": "openbsd",
+  "name": "OpenBSD",
+  "category": "bsd",
+  "section": "Distribution",
+  "description": "Sicherheitsorientiertes BSD mit proaktivem Audit, pledge/unveil und dem berühmten Lied pro Release.",
+  "homepage": "https://www.openbsd.org/",
+  "color": "#F3CA4C",
+  "variants": [
+    {
+      "id": "install",
+      "name": "Installations-ISO",
+      "main": true
+    }
+  ],
+  "arches": [
+    {
+      "id": "x86_64",
+      "name": "x86-64"
+    }
+  ],
+  "channels": [
+    {
+      "id": "stable",
+      "name": "Stable",
+      "default": true,
+      "resolver": "versioned_directory",
+      "index_url": "https://cdn.openbsd.org/pub/OpenBSD/",
+      "version_pattern": "^(?P<version>\\d+\\.\\d+)/$",
+      "version_from": "dir",
+      "folder": "{version_dir}/amd64/",
+      "arch": "x86_64",
+      "files": [
+        {
+          "variant": "install",
+          "pattern": "^install\\d+\\.iso$"
+        }
+      ],
+      "checksums": [
+        "SHA256.sig"
+      ],
+      "max_versions": 4
+    }
+  ],
+  "notes": "OpenBSD veröffentlicht SHA256.sig mit eingebetteter Signatur. ISO Harbor prüft die SHA-256-Zeile; die kryptografische Signaturprüfung ist noch nicht implementiert."
+}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Nicht gefunden · ISO Harbor{% endblock %}
+{% block content %}
+<section class="auth-wrap shell">
+  <div class="empty-state standalone">
+    <span class="monogram xl" style="--accent: #38bdf8">404</span>
+    <h1>Hier liegt kein Schiff vor Anker.</h1>
+    <p>{{ not_found or "Diese Seite wurde nicht gefunden." }}</p>
+    <a href="/" class="btn primary">{{ icon("arrow-right", 15) }} Zurück zum Katalog</a>
+  </div>
+</section>
+{% endblock %}

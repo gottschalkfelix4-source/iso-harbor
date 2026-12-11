@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Aktivität · ISO Harbor{% endblock %}
+{% block content %}
+<section class="page-hero shell">
+  <div class="eyebrow">LIVE-PROTOKOLL</div>
+  <div class="page-hero-row">
+    <div>
+      <h1>Was gerade im <span class="gradient-text">Hafen passiert.</span></h1>
+      <p class="page-lead">Downloads, Prüfungen, neue Releases und Aufräumarbeiten – nachvollziehbar in einem Protokoll.</p>
+    </div>
+    <div class="page-hero-stat">
+      <span id="active-count">{{ active|length }}</span>
+      <small>aktive Aufträge</small>
+    </div>
+    <div class="page-hero-stat">
+      <span class="status-chip {% if summary.sync_status == 'running' %}active{% elif summary.sync_status == 'error' %}error{% else %}ready{% endif %}">
+        <span class="status-dot"></span>{{ summary.sync_status|sync_label }}
+      </span>
+      <small>Sync-Status</small>
+    </div>
+  </div>
+</section>
+
+<section class="shell activity-section" data-activity-endpoint="/api/activity">
+  <div class="activity-grid">
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Aktive Downloads</span>
+        <span class="micro" id="live-hint">Live</span>
+      </div>
+      <div id="active-downloads" class="download-list {{ 'is-empty' if not active }}">
+        {% if active %}
+          {% for row in active %}
+            <div class="download-item">
+              <div class="download-item-head">
+                <a href="/os/{{ row.system_id }}">{{ row.system_name }}</a>
+                <span class="status-chip {{ row.status|status_class }}"><span class="status-dot"></span>{{ row.status|status_label }}</span>
+              </div>
+              <div class="mono filename-cell">{{ row.filename }}</div>
+              {% set pct = ((row.bytes_done / row.size * 100) if row.size else 0) %}
+              <div class="progress"><span style="width: {{ pct }}%"></span></div>
+              <div class="release-facts">
+                <span>{{ row.bytes_done|bytes }} / {{ row.size|bytes if row.size else "?" }}</span>
+                <span>·</span><span>{{ "%.0f"|format(pct) }} %</span>
+                {% if row.error %}<span>·</span><span class="text-error">{{ row.error|truncate(60) }}</span>{% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-inline">
+            {{ icon("hard-drive", 20) }}
+            <span>Keine Downloads aktiv.</span>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><span class="panel-title">Letzter Abgleich</span></div>
+      {% if summary.last_sync %}
+        <div class="sync-summary">
+          <div><span>Systeme</span><strong>{{ summary.last_sync.systems }}</strong></div>
+          <div><span>Neue Releases</span><strong>{{ summary.last_sync.new }}</strong></div>
+          <div><span>Aktualisiert</span><strong>{{ summary.last_sync.updated }}</strong></div>
+          <div><span>Fehler</span><strong class="{% if summary.last_sync.errors %}text-error{% endif %}">{{ summary.last_sync.errors }}</strong></div>
+        </div>
+        <div class="panel-foot"><span>Abgeschlossen</span><strong>{{ summary.last_sync.finished_at|relative }}</strong></div>
+        <div class="panel-foot subtle"><span>Auslöser</span><strong>{{ summary.last_sync.trigger }}</strong></div>
+      {% else %}
+        <div class="empty-inline"><span>Noch kein Sync abgeschlossen.</span></div>
+      {% endif %}
+      {% if is_admin %}
+        <form action="/admin/sync" method="post" class="panel-action">
+          <button class="btn ghost small" type="submit" {% if sync_running %}disabled{% endif %}>{{ icon("refresh", 14) }} Sync starten</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="section-head events-head">
+    <div>
+      <div class="eyebrow">EREIGNISSE</div>
+      <h2>Protokoll</h2>
+    </div>
+    <span class="micro">neueste zuerst</span>
+  </div>
+
+  <div class="event-list">
+    {% for event in events %}
+      <div class="event event-{{ event.level }}">
+        <span class="event-dot"></span>
+        <span class="event-time">{{ event.ts|relative }}</span>
+        <span class="event-level">{{ event.level }}</span>
+        <span class="event-message">
+          {% if event.system_id %}<a href="/os/{{ event.system_id }}">{{ event.system_id }}</a> · {% endif %}
+          {{ event.message }}
+        </span>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>Noch keine Ereignisse</h3>
+        <p>Sobald der erste Sync läuft, erscheint hier das Protokoll.</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

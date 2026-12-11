@@ -1,0 +1,62 @@
+{
+  "id": "alpine",
+  "name": "Alpine Linux",
+  "category": "linux",
+  "section": "Distribution",
+  "description": "Kleine, sichere Distribution für Container, Router und ressourcenschonende Systeme – mit musl libc und BusyBox.",
+  "homepage": "https://alpinelinux.org/downloads/",
+  "color": "#0D597F",
+  "variants": [
+    {
+      "id": "standard",
+      "name": "Standard",
+      "main": true
+    },
+    {
+      "id": "virt",
+      "name": "Virtual"
+    },
+    {
+      "id": "xen",
+      "name": "Xen"
+    }
+  ],
+  "arches": [
+    {
+      "id": "x86_64",
+      "name": "x86-64"
+    }
+  ],
+  "channels": [
+    {
+      "id": "stable",
+      "name": "Stable",
+      "default": true,
+      "resolver": "versioned_directory",
+      "index_url": "https://dl-cdn.alpinelinux.org/alpine/",
+      "version_pattern": "^v(?P<version>\\d+\\.\\d+)/$",
+      "version_from": "file",
+      "folder": "{version_dir}/releases/x86_64/",
+      "arch": "x86_64",
+      "files": [
+        {
+          "variant": "standard",
+          "pattern": "^alpine-standard-(?P<version>\\d+\\.\\d+\\.\\d+)-x86_64\\.iso$"
+        },
+        {
+          "variant": "virt",
+          "pattern": "^alpine-virt-(?P<version>\\d+\\.\\d+\\.\\d+)-x86_64\\.iso$"
+        },
+        {
+          "variant": "xen",
+          "pattern": "^alpine-xen-(?P<version>\\d+\\.\\d+\\.\\d+)-x86_64\\.iso$"
+        }
+      ],
+      "checksums": [
+        "{filename}.sha256"
+      ],
+      "max_versions": 3
+    }
+  ],
+  "notes": "Pro Datei veröffentlicht Alpine eine .sha256-Datei. Der Kanal folgt allen v3.x-Zweigen; gespiegelt wird die neueste Version der gewählten Edition."
+}

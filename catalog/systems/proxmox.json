@@ -1,0 +1,43 @@
+{
+  "id": "proxmox",
+  "name": "Proxmox VE",
+  "category": "appliance",
+  "section": "Virtualisierung",
+  "description": "Open-Source-Plattform für Virtualisierung mit KVM und LXC, inklusive Weboberfläche und Cluster-Funktionen.",
+  "homepage": "https://www.proxmox.com/en/proxmox-virtual-environment",
+  "color": "#E57000",
+  "featured": true,
+  "variants": [
+    {
+      "id": "iso",
+      "name": "Installer-ISO",
+      "main": true
+    }
+  ],
+  "arches": [
+    {
+      "id": "x86_64",
+      "name": "x86-64"
+    }
+  ],
+  "channels": [
+    {
+      "id": "stable",
+      "name": "Stable",
+      "default": true,
+      "resolver": "flat_directory",
+      "url": "https://download.proxmox.com/iso/",
+      "arch": "x86_64",
+      "files": [
+        {
+          "variant": "iso",
+          "pattern": "^proxmox-ve_(?P<version>\\d+\\.\\d+-\\d+)\\.iso$"
+        }
+      ],
+      "checksums": [
+        "{filename}.sha256"
+      ]
+    }
+  ],
+  "notes": "Die ISO-Ablage enthält auch ältere Major-Versionen. ARM64-Images werden derzeit nicht automatisch gespiegelt."
+}

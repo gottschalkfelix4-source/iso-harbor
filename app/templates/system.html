@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ system.name }} · ISO Harbor{% endblock %}
+
+{% macro release_actions(row, compact=false) %}
+  {% if row.status == 'ready' %}
+    <a href="/files/{{ row.id }}" class="btn primary{% if compact %} small{% endif %}">{{ icon("download", 14) }} Herunterladen</a>
+  {% elif is_admin %}
+    <button type="button" class="btn {% if row.sha256 %}primary{% else %}ghost{% endif %}{% if compact %} small{% endif %}"
+            data-queue="{{ row.id }}" data-force="0">
+      {{ icon("download", 14) }} {% if row.status == 'error' %}Erneut{% else %}Spiegeln{% endif %}
+    </button>
+  {% endif %}
+  <a href="{{ row.url }}" class="btn ghost{% if compact %} small{% endif %}" target="_blank" rel="noopener" title="Vom offiziellen Server laden">
+    {{ icon("external", 14) }}{% if not compact %} Offiziell{% endif %}
+  </a>
+  {% if is_admin and row.status == 'ready' %}
+    <button type="button" class="icon-button danger" data-remove="{{ row.id }}" title="Lokale Kopie entfernen">
+      {{ icon("hard-drive", 15) }}
+    </button>
+  {% endif %}
+{% endmacro %}
+
+{% block content %}
+<section class="detail-hero shell">
+  <nav class="breadcrumb" aria-label="Brotkrumen">
+    <a href="/">Katalog</a> <span>/</span> <span>{{ system.name }}</span>
+  </nav>
+
+  <div class="detail-head">
+    <div class="detail-identity">
+      <span class="monogram xl" style="--accent: {{ system.color }}">{{ system.monogram }}</span>
+      <div>
+        <div class="detail-badges">
+          <span class="badge">{{ category_labels.get(system.category, system.category) }}</span>
+          {% if system.section %}<span class="badge subtle">{{ system.section }}</span>{% endif %}
+          {% if state.followed and state.auto_download %}
+            <span class="follow-badge">{{ icon("refresh", 12) }} AUTO-MIRROR</span>
+          {% elif state.followed %}
+            <span class="follow-badge">{{ icon("refresh", 12) }} VERFOLGT</span>
+          {% endif %}
+        </div>
+        <h1>{{ system.name }}</h1>
+        <p>{{ system.description }}</p>
+        <a href="{{ system.homepage }}" target="_blank" rel="noopener" class="text-link">
+          Offizielle Projektseite {{ icon("external", 13) }}
+        </a>
+      </div>
+    </div>
+
+    <div class="detail-actions">
+      {% if is_admin %}
+        <button type="button" class="btn {% if state.followed and state.auto_download %}ghost{% else %}primary{% endif %}"
+                data-follow-toggle="{{ system.id }}"
+                data-follow-mode="{% if state.followed and state.auto_download %}off{% else %}on{% endif %}">
+          {{ icon("refresh", 16) }}
+          {% if state.followed and state.auto_download %}Auto-Mirror deaktivieren
+          {% elif state.followed %}Auto-Mirror aktivieren
+          {% else %}Automatisch spiegeln{% endif %}
+        </button>
+        <button type="button" class="btn ghost" data-sync-system="{{ system.id }}" {% if sync_running %}disabled{% endif %}>
+          {{ icon("clock", 16) }} Jetzt prüfen
+        </button>
+      {% else %}
+        <a href="/admin/login?next=/os/{{ system.id }}" class="btn ghost">{{ icon("lock", 15) }} Als Admin verwalten</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="detail-stats">
+    <div class="detail-stat">
+      <span class="detail-stat-label">Neueste Version</span>
+      <span class="detail-stat-value">{{ headline.version if headline else "–" }}</span>
+      <span class="detail-stat-note">{{ headline.channel if headline else "noch keine Metadaten" }}{% if headline %} · {{ headline.arch }}{% endif %}</span>
+    </div>
+    <div class="detail-stat">
+      <span class="detail-stat-label">Erkannte Dateien</span>
+      <span class="detail-stat-value">{{ release_count }}</span>
+      <span class="detail-stat-note">{{ groups|length }} Versionsreihe{% if groups|length != 1 %}n{% endif %}</span>
+    </div>
+    <div class="detail-stat">
+      <span class="detail-stat-label">Im Mirror</span>
+      <span class="detail-stat-value">{{ ready_count }}</span>
+      <span class="detail-stat-note">{{ ready_bytes|bytes }}</span>
+    </div>
+    <div class="detail-stat">
+      <span class="detail-stat-label">Letzter Abgleich</span>
+      <span class="detail-stat-value small-value">{{ state.last_sync_at|relative if state.last_sync_at else "–" }}</span>
+      <span class="detail-stat-note">{{ state.last_sync_at|dt if state.last_sync_at else "Synchronisierung ausstehend" }}</span>
+    </div>
+  </div>
+
+  {% if state.last_sync_error %}
+    <div class="notice error">
+      {{ icon("alert", 17) }}
+      <div><strong>Letzter Sync mit Problemen:</strong> {{ state.last_sync_error }}</div>
+    </div>
+  {% endif %}
+
+  {% if missing_checksums %}
+    <div class="notice warn">
+      {{ icon("shield", 17) }}
+      <div>
+        <strong>Keine Prüfsumme veröffentlicht.</strong>
+        Für einzelne Dateien bietet die Quelle keine SHA-256-Summe an. Automatisches Spiegeln ist deshalb deaktiviert;
+        ein manueller Download ist als „ungeprüft“ möglich.
+      </div>
+    </div>
+  {% endif %}
+</section>
+
+<section class="shell versions-section">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">RELEASES</div>
+      <h2>Versionen & Mirror</h2>
+    </div>
+    <div class="legend">
+      <span class="status-chip ready"><span class="status-dot"></span>Mirror</span>
+      <span class="status-chip muted"><span class="status-dot"></span>Nur upstream</span>
+      <span class="status-chip error"><span class="status-dot"></span>Fehler</span>
+    </div>
+  </div>
+
+  {% if groups %}
+    <div class="version-groups">
+      {% for group in groups %}
+        {% set latest = group.latest %}
+        <article class="version-group">
+          <header class="group-head">
+            <div class="group-title">
+              <span class="channel-pill">{{ group.channel_name }}</span>
+              <h3>{{ group.variant_name }}</h3>
+              <span class="arch-pill">{{ group.arch }}</span>
+            </div>
+            <div class="group-meta">
+              {{ group.count }} Version{% if group.count != 1 %}en{% endif %}
+              {% if group.ready_count %} · {{ group.ready_count }} im Mirror{% endif %}
+            </div>
+          </header>
+
+          <div class="latest-release">
+            <div class="latest-main">
+              <div class="latest-version-line">
+                <span class="version-big">{{ latest.version }}</span>
+                <span class="status-chip {{ latest.status|status_class }}">
+                  <span class="status-dot"></span>{{ latest.status|status_label }}
+                </span>
+                {% if latest.verified %}
+                  <span class="verified-badge">{{ icon("shield", 13) }} Geprüft</span>
+                {% endif %}
+              </div>
+              <div class="filename mono">{{ latest.filename }}</div>
+              <div class="release-facts">
+                <span>{{ latest.size|bytes }}</span>
+                <span>·</span>
+                <span>{{ latest.channel }}</span>
+                <span>·</span>
+                <span>Entdeckt {{ latest.first_seen|dt }}</span>
+                {% if latest.released_at %}<span>·</span><span>Release {{ latest.released_at }}</span>{% endif %}
+              </div>
+
+              {% if latest.status == 'downloading' or latest.status == 'queued' or latest.status == 'verifying' %}
+                {% set pct = ((latest.bytes_done / latest.size * 100) if latest.size else 0) %}
+                <div class="progress" title="{{ latest.bytes_done|bytes }} von {{ latest.size|bytes }}">
+                  <span style="width: {{ pct }}%"></span>
+                </div>
+                <div class="release-facts">
+                  <span>{{ latest.bytes_done|bytes }} / {{ latest.size|bytes if latest.size else "?" }}</span>
+                  <span>·</span><span>{{ "%.0f"|format(pct) }} %</span>
+                </div>
+              {% endif %}
+
+              {% if latest.status == 'error' and latest.error %}
+                <div class="inline-error">{{ icon("alert", 14) }} {{ latest.error }}</div>
+              {% endif %}
+            </div>
+
+            <div class="latest-side">
+              <div class="checksum-box">
+                <span class="checksum-label">SHA-256</span>
+                {% if latest.sha256 %}
+                  <code title="{{ latest.sha256 }}">{{ latest.sha256|short_hash(20) }}</code>
+                  <button type="button" class="icon-button" data-copy="{{ latest.sha256 }}" title="Prüfsumme kopieren">
+                    {{ icon("copy", 14) }}
+                  </button>
+                {% else %}
+                  <code class="muted">nicht veröffentlicht</code>
+                {% endif %}
+              </div>
+              <div class="latest-actions">
+                {{ release_actions(latest) }}
+              </div>
+            </div>
+          </div>
+
+          {% if group.older %}
+            <details class="older-versions">
+              <summary>
+                <span>Ältere Versionen</span>
+                <span class="count-pill">{{ group.older|length }}</span>
+                {{ icon("chevron", 16) }}
+              </summary>
+              <div class="table-wrap">
+                <table class="data-table compact">
+                  <thead>
+                    <tr>
+                      <th>Version</th>
+                      <th>Datei</th>
+                      <th>Größe</th>
+                      <th>Status</th>
+                      <th class="actions-col">Aktionen</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for row in group.older %}
+                      <tr>
+                        <td class="mono strong">{{ row.version }}</td>
+                        <td class="mono filename-cell" title="{{ row.filename }}">{{ row.filename }}</td>
+                        <td>{{ row.size|bytes }}</td>
+                        <td>
+                          <span class="status-chip {{ row.status|status_class }}">
+                            <span class="status-dot"></span>{{ row.status|status_label }}
+                          </span>
+                          {% if row.status == 'error' and row.error %}
+                            <div class="tiny-error" title="{{ row.error }}">{{ row.error|truncate(70) }}</div>
+                          {% endif %}
+                        </td>
+                        <td class="actions-col">{{ release_actions(row, compact=true) }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <span class="monogram large">{{ system.monogram }}</span>
+      <h3>Noch keine Releases bekannt</h3>
+      <p>Starte einen Sync, damit ISO Harbor die offiziellen Quellen nach Versionen durchsucht.</p>
+      {% if is_admin %}
+        <button type="button" class="btn primary" data-sync-system="{{ system.id }}">{{ icon("refresh", 15) }} Jetzt synchronisieren</button>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

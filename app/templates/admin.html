@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Steuerzentrale · ISO Harbor{% endblock %}
+{% block content %}
+<section class="page-hero shell">
+  <div class="eyebrow">STEUERZENTRALE</div>
+  <div class="page-hero-row">
+    <div>
+      <h1>Dein <span class="gradient-text">Hafenkommando.</span></h1>
+      <p class="page-lead">Systeme auswählen, Mirror-Regeln festlegen und den Betrieb im Blick behalten.</p>
+    </div>
+    <div class="page-hero-stat">
+      <span>{{ followed_count }}</span>
+      <small>Auto-Mirror</small>
+    </div>
+    <div class="page-hero-stat">
+      <span>{{ stats.ready }}</span>
+      <small>Dateien</small>
+    </div>
+  </div>
+</section>
+
+<section class="shell admin-section">
+  <div class="admin-overview">
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Betrieb</span>
+        <span class="status-chip {% if summary.sync_status == 'running' %}active{% elif summary.sync_status == 'error' %}error{% else %}ready{% endif %}">
+          <span class="status-dot"></span>{{ summary.sync_status|sync_label }}
+        </span>
+      </div>
+      <div class="sync-summary">
+        <div><span>Systeme</span><strong>{{ rows|length }}</strong></div>
+        <div><span>Releases</span><strong>{{ stats.releases }}</strong></div>
+        <div><span>Speicher</span><strong>{{ stats.storage|bytes }}</strong></div>
+        <div><span>Aktiv</span><strong>{{ stats.active }}</strong></div>
+      </div>
+      <div class="panel-foot"><span>Letzter Sync</span><strong>{{ summary.last_sync_at|relative }}</strong></div>
+      {% if summary.last_sync %}
+        <div class="panel-foot subtle">
+          <span>Ergebnis</span>
+          <strong>{{ summary.last_sync.new }} neu · {{ summary.last_sync.errors }} Fehler</strong>
+        </div>
+      {% endif %}
+      <div class="panel-actions">
+        <form action="/admin/sync" method="post">
+          <button class="btn primary small" type="submit" {% if sync_running %}disabled{% endif %}>
+            {{ icon("refresh", 14) }} {% if sync_running %}Läuft…{% else %}Jetzt synchronisieren{% endif %}
+          </button>
+        </form>
+        <a href="/activity" class="btn ghost small">{{ icon("clock", 14) }} Protokoll</a>
+      </div>
+    </div>
+
+    <div class="panel admin-settings">
+      <div class="panel-head"><span class="panel-title">Konfiguration</span></div>
+      <dl class="setting-list">
+        <div><dt>Datenverzeichnis</dt><dd class="mono">{{ settings.data_dir }}</dd></div>
+        <div><dt>Sync-Intervall</dt><dd>{{ settings.sync_interval_hours }} Stunden</dd></div>
+        <div><dt>Download-Worker</dt><dd>{{ settings.download_workers }}</dd></div>
+        <div><dt>Freier Mindestspeicher</dt><dd>{{ settings.min_free_gb }} GB</dd></div>
+        <div><dt>Prüfsumme Pflicht</dt><dd>{{ "Ja" if settings.require_checksum else "Nein" }}</dd></div>
+        <div><dt>GitHub-Token</dt><dd>{{ "gesetzt" if settings.github_token else "nicht gesetzt" }}</dd></div>
+      </dl>
+      {% if settings.admin_password_generated %}
+        <div class="notice warn small-notice">
+          {{ icon("alert", 15) }}
+          <span>Das Initialpasswort wurde erzeugt und steht in <code>data/admin-password.txt</code>.</span>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="section-head admin-head">
+    <div>
+      <div class="eyebrow">SYSTEME</div>
+      <h2>Quellen & Mirror-Regeln</h2>
+    </div>
+    <span class="micro">Änderungen wirken beim nächsten Sync</span>
+  </div>
+
+  <div class="admin-system-list">
+    {% for row in rows %}
+      {% set system = row.system %}
+      {% set state = row.state %}
+      <details class="admin-system" {% if state.last_sync_error %}data-error="1"{% endif %}>
+        <summary>
+          <span class="mini-monogram" style="--accent: {{ system.color }}">{{ system.monogram }}</span>
+          <span class="admin-system-name">
+            <strong>{{ system.name }}</strong>
+            <span>{{ category_labels.get(system.category, system.category) }} · {{ row.ready_count }} Datei{% if row.ready_count != 1 %}en{% endif %} im Mirror</span>
+          </span>
+          <span class="admin-badges">
+            {% if state.followed %}
+              <span class="follow-badge">{{ icon("refresh", 11) }} AUTO</span>
+            {% else %}
+              <span class="status-chip muted"><span class="status-dot"></span>inaktiv</span>
+            {% endif %}
+            {% if state.last_sync_error %}
+              <span class="status-chip error"><span class="status-dot"></span>Fehler</span>
+            {% endif %}
+            <span class="micro">{{ state.last_sync_at|relative if state.last_sync_at else "nie" }}</span>
+          </span>
+          {{ icon("chevron", 17) }}
+        </summary>
+
+        <div class="admin-system-body">
+          <form method="post" action="/admin/systems/{{ system.id }}" class="admin-form">
+            <div class="admin-switches">
+              <label class="switch">
+                <input type="checkbox" name="followed" value="1" {% if state.followed %}checked{% endif %}>
+                <span>System verfolgen</span>
+              </label>
+              <label class="switch">
+                <input type="checkbox" name="auto_download" value="1" {% if state.auto_download %}checked{% endif %}>
+                <span>Neue Versionen automatisch laden</span>
+              </label>
+              <label class="field inline">
+                <span>Alte Versionen behalten</span>
+                <select name="keep_versions">
+                  {% for option in [1, 2, 3, 5, 10] %}
+                    <option value="{{ option }}" {% if state.keep_versions == option %}selected{% endif %}>{{ option }}</option>
+                  {% endfor %}
+                  {% if state.keep_versions not in [1, 2, 3, 5, 10] %}
+                    <option value="{{ state.keep_versions }}" selected>{{ state.keep_versions }}</option>
+                  {% endif %}
+                </select>
+              </label>
+            </div>
+
+            <div class="choice-grid">
+              <fieldset>
+                <legend>Kanäle</legend>
+                {% for channel in system.channels %}
+                  <label class="check">
+                    <input type="checkbox" name="channels" value="{{ channel.id }}"
+                           {% if channel.id in row.selected_channels %}checked{% endif %}>
+                    <span>{{ channel.name }}</span>
+                  </label>
+                {% endfor %}
+              </fieldset>
+              <fieldset>
+                <legend>Editionen</legend>
+                {% for variant in system.variants %}
+                  <label class="check">
+                    <input type="checkbox" name="variants" value="{{ variant.id }}"
+                           {% if variant.id in row.selected_variants %}checked{% endif %}>
+                    <span>{{ variant.name }}{% if variant.main %} <em>Standard</em>{% endif %}</span>
+                  </label>
+                {% endfor %}
+              </fieldset>
+              <fieldset>
+                <legend>Architekturen</legend>
+                {% for arch in system.arches %}
+                  <label class="check">
+                    <input type="checkbox" name="arches" value="{{ arch.id }}"
+                           {% if arch.id in row.selected_arches %}checked{% endif %}>
+                    <span>{{ arch.name }}</span>
+                  </label>
+                {% endfor %}
+              </fieldset>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn primary small">{{ icon("check", 14) }} Speichern</button>
+              <button type="button" class="btn ghost small" data-sync-system="{{ system.id }}">{{ icon("refresh", 14) }} Nur jetzt prüfen</button>
+              <span class="micro">{{ row.release_count }} Versionen erkannt · {{ row.ready_bytes|bytes }}</span>
+            </div>
+          </form>
+
+          {% if state.last_sync_error %}
+            <div class="notice error small-notice">{{ icon("alert", 15) }} {{ state.last_sync_error }}</div>
+          {% endif %}
+          {% if system.notes %}
+            <p class="admin-note">{{ system.notes }}</p>
+          {% endif %}
+        </div>
+      </details>
+    {% endfor %}
+  </div>
+
+  {% if failed %}
+    <div class="section-head admin-head">
+      <div>
+        <div class="eyebrow">WARTESCHLANGE</div>
+        <h2>Fehlgeschlagene Downloads</h2>
+      </div>
+      <span class="micro">{{ failed|length }}</span>
+    </div>
+    <div class="table-wrap card-table">
+      <table class="data-table compact">
+        <thead><tr><th>System</th><th>Datei</th><th>Fehler</th><th>Versuche</th><th class="actions-col">Aktion</th></tr></thead>
+        <tbody>
+          {% for row in failed %}
+            <tr>
+              <td><a href="/os/{{ row.system_id }}">{{ row.system_name }}</a></td>
+              <td class="mono filename-cell">{{ row.filename }}</td>
+              <td class="text-error">{{ row.error|truncate(90) }}</td>
+              <td>{{ row.attempts }}</td>
+              <td class="actions-col">
+                <button type="button" class="btn ghost small" data-queue="{{ row.id }}" data-force="0">{{ icon("refresh", 13) }} Erneut</button>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+  <div class="section-head admin-head">
+    <div>
+      <div class="eyebrow">PROTOKOLL</div>
+      <h2>Letzte Ereignisse</h2>
+    </div>
+    <a href="/activity" class="text-link">Alles ansehen {{ icon("arrow-right", 13) }}</a>
+  </div>
+  <div class="event-list compact-events">
+    {% for event in events %}
+      <div class="event event-{{ event.level }}">
+        <span class="event-dot"></span>
+        <span class="event-time">{{ event.ts|relative }}</span>
+        <span class="event-level">{{ event.level }}</span>
+        <span class="event-message">
+          {% if event.system_id %}<a href="/os/{{ event.system_id }}">{{ event.system_id }}</a> · {% endif %}
+          {{ event.message }}
+        </span>
+      </div>
+    {% else %}
+      <div class="empty-inline"><span>Noch keine Ereignisse.</span></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

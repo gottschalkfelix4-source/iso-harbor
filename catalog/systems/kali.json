@@ -1,0 +1,30 @@
+{
+  "id": "kali",
+  "name": "Kali Linux",
+  "category": "linux",
+  "section": "Distribution",
+  "description": "Debian-basierte Security-Distribution mit Werkzeugen für Penetration-Tests und Forensik.",
+  "homepage": "https://www.kali.org/get-kali/",
+  "color": "#367BF0",
+  "variants": [
+    {"id": "installer", "name": "Installer", "main": true},
+    {"id": "netinst", "name": "Netinstall"}
+  ],
+  "arches": [{"id": "x86_64", "name": "x86-64"}],
+  "channels": [
+    {
+      "id": "rolling",
+      "name": "Rolling",
+      "default": true,
+      "resolver": "flat_directory",
+      "url": "https://cdimage.kali.org/current/",
+      "arch": "x86_64",
+      "files": [
+        {"variant": "installer", "pattern": "^kali-linux-(?P<version>\\d{4}\\.\\d+)-installer-amd64\\.iso$"},
+        {"variant": "netinst", "pattern": "^kali-linux-(?P<version>\\d{4}\\.\\d+)-installer-netinst-amd64\\.iso$"}
+      ],
+      "checksums": ["SHA256SUMS"]
+    }
+  ],
+  "notes": "Der current-Ordner wird bei jedem Kali-Release aktualisiert. SHA256SUMS deckt alle Images des aktuellen Releases ab."
+}

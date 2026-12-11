@@ -1,0 +1,45 @@
+{
+  "id": "debian",
+  "name": "Debian",
+  "category": "linux",
+  "section": "Distribution",
+  "description": "Das universelle Linux: stabil, community-getragen und Grundlage für unzählige Derivate.",
+  "homepage": "https://www.debian.org/CD/",
+  "color": "#D70A53",
+  "featured": true,
+  "variants": [
+    {"id": "netinst", "name": "Netinstall", "main": true},
+    {"id": "live-gnome", "name": "Live GNOME"},
+    {"id": "live-kde", "name": "Live KDE"},
+    {"id": "live-xfce", "name": "Live Xfce"}
+  ],
+  "arches": [{"id": "x86_64", "name": "x86-64"}],
+  "channels": [
+    {
+      "id": "stable",
+      "name": "Stable · Installer",
+      "default": true,
+      "resolver": "flat_directory",
+      "url": "https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/",
+      "arch": "x86_64",
+      "files": [
+        {"variant": "netinst", "pattern": "^debian-(?P<version>\\d+\\.\\d+\\.\\d+)-amd64-netinst\\.iso$"}
+      ],
+      "checksums": ["SHA256SUMS"]
+    },
+    {
+      "id": "live",
+      "name": "Stable · Live",
+      "resolver": "flat_directory",
+      "url": "https://cdimage.debian.org/debian-cd/current-live/amd64/iso-hybrid/",
+      "arch": "x86_64",
+      "files": [
+        {"variant": "live-gnome", "pattern": "^debian-live-(?P<version>\\d+\\.\\d+\\.\\d+)-amd64-gnome\\.iso$"},
+        {"variant": "live-kde", "pattern": "^debian-live-(?P<version>\\d+\\.\\d+\\.\\d+)-amd64-kde\\.iso$"},
+        {"variant": "live-xfce", "pattern": "^debian-live-(?P<version>\\d+\\.\\d+\\.\\d+)-amd64-xfce\\.iso$"}
+      ],
+      "checksums": ["SHA256SUMS"]
+    }
+  ],
+  "notes": "Netinstall und Live-Images stammen aus dem offiziellen cdimage.debian.org. Der Live-Kanal wird nicht automatisch gespiegelt, solange er nicht im Admin aktiviert wird."
+}

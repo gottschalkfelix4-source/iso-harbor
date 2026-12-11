@@ -1,0 +1,46 @@
+{
+  "id": "ubuntu-mate",
+  "name": "Ubuntu MATE",
+  "category": "linux",
+  "section": "Ubuntu-Flavor",
+  "description": "Klassische Desktop-Metapher mit MATE – traditionell, anpassbar und gemeinschaftlich.",
+  "homepage": "https://ubuntu-mate.org/",
+  "color": "#87A556",
+  "variants": [
+    {
+      "id": "desktop",
+      "name": "Desktop",
+      "main": true
+    }
+  ],
+  "arches": [
+    {
+      "id": "x86_64",
+      "name": "x86-64"
+    }
+  ],
+  "channels": [
+    {
+      "id": "stable",
+      "name": "Stable",
+      "default": true,
+      "resolver": "versioned_directory",
+      "index_url": "https://cdimage.ubuntu.com/ubuntu-mate/releases/",
+      "version_pattern": "^(?P<version>\\d+\\.\\d+(?:\\.\\d+)*)/$",
+      "version_from": "file",
+      "folder": "{version_dir}/release/",
+      "max_versions": 8,
+      "arch": "x86_64",
+      "files": [
+        {
+          "variant": "desktop",
+          "pattern": "^ubuntu-mate-(?P<version>[\\d.]+)-desktop-amd64\\.iso$"
+        }
+      ],
+      "checksums": [
+        "SHA256SUMS"
+      ]
+    }
+  ],
+  "notes": "Offizielles Image von cdimage.ubuntu.com. Der Flavor folgt den regulären Ubuntu-Releases und wird wie Ubuntu automatisch gespiegelt, sobald er aktiviert ist."
+}

@@ -1,0 +1,46 @@
+{
+  "id": "kubuntu",
+  "name": "Kubuntu",
+  "category": "linux",
+  "section": "Ubuntu-Flavor",
+  "description": "Ubuntu mit KDE Plasma: modernes Desktop-Erlebnis mit Plasma-Workspace und Qt-Ökosystem.",
+  "homepage": "https://kubuntu.org/",
+  "color": "#0079C1",
+  "variants": [
+    {
+      "id": "desktop",
+      "name": "Desktop",
+      "main": true
+    }
+  ],
+  "arches": [
+    {
+      "id": "x86_64",
+      "name": "x86-64"
+    }
+  ],
+  "channels": [
+    {
+      "id": "stable",
+      "name": "Stable",
+      "default": true,
+      "resolver": "versioned_directory",
+      "index_url": "https://cdimage.ubuntu.com/kubuntu/releases/",
+      "version_pattern": "^(?P<version>\\d+\\.\\d+(?:\\.\\d+)*)/$",
+      "version_from": "file",
+      "folder": "{version_dir}/release/",
+      "max_versions": 8,
+      "arch": "x86_64",
+      "files": [
+        {
+          "variant": "desktop",
+          "pattern": "^kubuntu-(?P<version>[\\d.]+)-desktop-amd64\\.iso$"
+        }
+      ],
+      "checksums": [
+        "SHA256SUMS"
+      ]
+    }
+  ],
+  "notes": "Offizielles Image von cdimage.ubuntu.com. Der Flavor folgt den regulären Ubuntu-Releases und wird wie Ubuntu automatisch gespiegelt, sobald er aktiviert ist."
+}

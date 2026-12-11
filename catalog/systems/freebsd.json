@@ -1,0 +1,71 @@
+{
+  "id": "freebsd",
+  "name": "FreeBSD",
+  "category": "bsd",
+  "section": "Distribution",
+  "description": "Leistungsstarkes Unix-Derivat mit ZFS, Jails und langer Release-Historie – Grundlage vieler Appliances.",
+  "homepage": "https://www.freebsd.org/",
+  "color": "#AB2B28",
+  "featured": true,
+  "variants": [
+    {
+      "id": "disc1",
+      "name": "Installer (disc1)",
+      "main": true
+    },
+    {
+      "id": "bootonly",
+      "name": "Boot only (Netinstall)"
+    },
+    {
+      "id": "dvd1",
+      "name": "DVD"
+    },
+    {
+      "id": "memstick",
+      "name": "Memstick (USB)"
+    }
+  ],
+  "arches": [
+    {
+      "id": "x86_64",
+      "name": "x86-64"
+    }
+  ],
+  "channels": [
+    {
+      "id": "stable",
+      "name": "Stable",
+      "default": true,
+      "resolver": "versioned_directory",
+      "index_url": "https://download.freebsd.org/releases/amd64/amd64/ISO-IMAGES/",
+      "version_pattern": "^(?P<version>\\d+\\.\\d+)/$",
+      "version_from": "file",
+      "folder": "{version_dir}/",
+      "arch": "x86_64",
+      "files": [
+        {
+          "variant": "disc1",
+          "pattern": "^FreeBSD-(?P<version>\\d+\\.\\d+)-RELEASE-amd64-disc1\\.iso$"
+        },
+        {
+          "variant": "bootonly",
+          "pattern": "^FreeBSD-(?P<version>\\d+\\.\\d+)-RELEASE-amd64-bootonly\\.iso$"
+        },
+        {
+          "variant": "dvd1",
+          "pattern": "^FreeBSD-(?P<version>\\d+\\.\\d+)-RELEASE-amd64-dvd1\\.iso$"
+        },
+        {
+          "variant": "memstick",
+          "pattern": "^FreeBSD-(?P<version>\\d+\\.\\d+)-RELEASE-amd64-memstick\\.img$"
+        }
+      ],
+      "checksums": [
+        "CHECKSUM.SHA256-FreeBSD-{version}-RELEASE-amd64"
+      ],
+      "max_versions": 3
+    }
+  ],
+  "notes": "Nur finale -RELEASE-Images werden übernommen; BETA/RC-Verzeichnisse werden ignoriert, bis sie final sind. Die Prüfsummendatei liegt im selben Release-Ordner."
+}

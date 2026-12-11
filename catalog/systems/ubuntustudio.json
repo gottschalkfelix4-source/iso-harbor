@@ -1,0 +1,54 @@
+{
+  "id": "ubuntustudio",
+  "name": "Ubuntu Studio",
+  "category": "linux",
+  "section": "Ubuntu-Flavor",
+  "description": "Ubuntu für kreative Arbeit: Audio, Grafik, Video und Publishing mit vorinstalliertem Werkzeugkasten.",
+  "homepage": "https://ubuntustudio.org/",
+  "color": "#5B4B8A",
+  "variants": [
+    {
+      "id": "desktop",
+      "name": "Desktop",
+      "main": true
+    },
+    {
+      "id": "dvd",
+      "name": "DVD (ältere Releases)"
+    }
+  ],
+  "arches": [
+    {
+      "id": "x86_64",
+      "name": "x86-64"
+    }
+  ],
+  "channels": [
+    {
+      "id": "stable",
+      "name": "Stable",
+      "default": true,
+      "resolver": "versioned_directory",
+      "index_url": "https://cdimage.ubuntu.com/ubuntustudio/releases/",
+      "version_pattern": "^(?P<version>\\d+\\.\\d+(?:\\.\\d+)*)/$",
+      "version_from": "file",
+      "folder": "{version_dir}/release/",
+      "max_versions": 10,
+      "arch": "x86_64",
+      "files": [
+        {
+          "variant": "desktop",
+          "pattern": "^ubuntustudio-(?P<version>[\\d.]+)-desktop-amd64\\.iso$"
+        },
+        {
+          "variant": "dvd",
+          "pattern": "^ubuntustudio-(?P<version>[\\d.]+)-dvd-amd64\\.iso$"
+        }
+      ],
+      "checksums": [
+        "SHA256SUMS"
+      ]
+    }
+  ],
+  "notes": "Offizielles Image von cdimage.ubuntu.com. Neuere Releases erscheinen als Desktop-ISO; ältere als DVD-Variante."
+}

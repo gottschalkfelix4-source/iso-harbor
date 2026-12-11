@@ -1,0 +1,63 @@
+{
+  "id": "linuxmint",
+  "name": "Linux Mint",
+  "category": "linux",
+  "section": "Distribution",
+  "description": "Komfortables Desktop-Linux auf Ubuntu-Basis mit Cinnamon, MATE oder Xfce und langem Support.",
+  "homepage": "https://linuxmint.com/",
+  "color": "#86BE43",
+  "featured": true,
+  "variants": [
+    {
+      "id": "cinnamon",
+      "name": "Cinnamon",
+      "main": true
+    },
+    {
+      "id": "mate",
+      "name": "MATE"
+    },
+    {
+      "id": "xfce",
+      "name": "Xfce"
+    }
+  ],
+  "arches": [
+    {
+      "id": "x86_64",
+      "name": "x86-64"
+    }
+  ],
+  "channels": [
+    {
+      "id": "stable",
+      "name": "Stable",
+      "default": true,
+      "resolver": "versioned_directory",
+      "index_url": "https://mirrors.edge.kernel.org/linuxmint/stable/",
+      "version_pattern": "^(?P<version>\\d+\\.\\d+)/$",
+      "version_from": "file",
+      "folder": "{version_dir}/",
+      "arch": "x86_64",
+      "files": [
+        {
+          "variant": "cinnamon",
+          "pattern": "^linuxmint-(?P<version>\\d+\\.\\d+)-cinnamon-64bit\\.iso$"
+        },
+        {
+          "variant": "mate",
+          "pattern": "^linuxmint-(?P<version>\\d+\\.\\d+)-mate-64bit\\.iso$"
+        },
+        {
+          "variant": "xfce",
+          "pattern": "^linuxmint-(?P<version>\\d+\\.\\d+)-xfce-64bit\\.iso$"
+        }
+      ],
+      "checksums": [
+        "sha256sum.txt"
+      ],
+      "max_versions": 4
+    }
+  ],
+  "notes": "Verwendet den offiziellen Kernel.org-Mirror des Linux-Mint-Archivs. Prüfsummen stehen als sha256sum.txt bereit."
+}

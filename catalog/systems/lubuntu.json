@@ -1,0 +1,46 @@
+{
+  "id": "lubuntu",
+  "name": "Lubuntu",
+  "category": "linux",
+  "section": "Ubuntu-Flavor",
+  "description": "Leichtgewichtiges Ubuntu mit LXQt für ältere Hardware und sparsame Systeme.",
+  "homepage": "https://lubuntu.me/",
+  "color": "#0F8FC7",
+  "variants": [
+    {
+      "id": "desktop",
+      "name": "Desktop",
+      "main": true
+    }
+  ],
+  "arches": [
+    {
+      "id": "x86_64",
+      "name": "x86-64"
+    }
+  ],
+  "channels": [
+    {
+      "id": "stable",
+      "name": "Stable",
+      "default": true,
+      "resolver": "versioned_directory",
+      "index_url": "https://cdimage.ubuntu.com/lubuntu/releases/",
+      "version_pattern": "^(?P<version>\\d+\\.\\d+(?:\\.\\d+)*)/$",
+      "version_from": "file",
+      "folder": "{version_dir}/release/",
+      "max_versions": 8,
+      "arch": "x86_64",
+      "files": [
+        {
+          "variant": "desktop",
+          "pattern": "^lubuntu-(?P<version>[\\d.]+)-desktop-amd64\\.iso$"
+        }
+      ],
+      "checksums": [
+        "SHA256SUMS"
+      ]
+    }
+  ],
+  "notes": "Offizielles Image von cdimage.ubuntu.com. Der Flavor folgt den regulären Ubuntu-Releases und wird wie Ubuntu automatisch gespiegelt, sobald er aktiviert ist."
+}

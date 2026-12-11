@@ -1,0 +1,28 @@
+services:
+  isoharbor:
+    build: .
+    container_name: isoharbor
+    restart: unless-stopped
+    init: true
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/data
+    environment:
+      ISO_DATA_DIR: "/data"
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}"
+      SYNC_INTERVAL_HOURS: "${SYNC_INTERVAL_HOURS:-6}"
+      SYNC_ON_STARTUP: "${SYNC_ON_STARTUP:-true}"
+      SCHEDULER_ENABLED: "${SCHEDULER_ENABLED:-true}"
+      DOWNLOAD_WORKERS: "${DOWNLOAD_WORKERS:-2}"
+      MIN_FREE_GB: "${MIN_FREE_GB:-10}"
+      REQUIRE_CHECKSUM: "${REQUIRE_CHECKSUM:-true}"
+      GITHUB_TOKEN: "${GITHUB_TOKEN:-}"
+      PUBLIC_URL: "${PUBLIC_URL:-http://localhost:8080}"
+      SECURE_COOKIES: "${SECURE_COOKIES:-false}"
+      HTTP_TIMEOUT: "${HTTP_TIMEOUT:-45}"
+      SYNC_CONCURRENCY: "${SYNC_CONCURRENCY:-3}"
+      ISO_USER_AGENT: "${ISO_USER_AGENT:-ISO-Harbor/0.1}"
+    stop_grace_period: 30s

@@ -1,0 +1,54 @@
+{
+  "id": "ghostbsd",
+  "name": "GhostBSD",
+  "category": "bsd",
+  "section": "Distribution",
+  "description": "FreeBSD-basiertes Desktop-System mit vorinstallierter grafischer Umgebung und einfachem Installer.",
+  "homepage": "https://ghostbsd.org/",
+  "color": "#D64541",
+  "variants": [
+    {
+      "id": "xfce",
+      "name": "XFCE",
+      "main": true
+    },
+    {
+      "id": "base",
+      "name": "Base"
+    }
+  ],
+  "arches": [
+    {
+      "id": "x86_64",
+      "name": "x86-64"
+    }
+  ],
+  "channels": [
+    {
+      "id": "stable",
+      "name": "Stable",
+      "default": true,
+      "resolver": "versioned_directory",
+      "index_url": "https://download.ghostbsd.org/releases/amd64/",
+      "version_pattern": "^(?P<version>\\d+\\.\\d+\\.\\d+)/$",
+      "version_from": "file",
+      "folder": "{version_dir}/",
+      "max_versions": 3,
+      "arch": "x86_64",
+      "files": [
+        {
+          "variant": "xfce",
+          "pattern": "^GhostBSD-(?P<version>[\\d.]+)-XFCE\\.iso$"
+        },
+        {
+          "variant": "base",
+          "pattern": "^GhostBSD-(?P<version>[\\d.]+)\\.iso$"
+        }
+      ],
+      "checksums": [
+        "{filename}.sha256"
+      ]
+    }
+  ],
+  "notes": "Die XFCE-Edition ist das Standard-Desktop-Image; die Base-Variante enthält nur das Grundsystem. Prüfsummen liegen als .sha256 neben jeder Datei."
+}

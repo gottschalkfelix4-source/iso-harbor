@@ -1,0 +1,129 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>ISO-Harbor</Name>
+  <Repository>ghcr.io/gottschalkfelix4-source/iso-harbor:latest</Repository>
+  <Registry>https://ghcr.io/</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/gottschalkfelix4-source/iso-harbor/issues</Support>
+  <Project>https://github.com/gottschalkfelix4-source/iso-harbor</Project>
+  <Overview>ISO Harbor tracks official operating-system download sources, mirrors new releases automatically, verifies SHA-256 checksums and serves the images from your own server. Includes 22 systems: Ubuntu, Debian, Fedora, Linux Mint, Arch, Alpine, Kali, Tails, Qubes OS, Rocky Linux, AlmaLinux, the Ubuntu flavors, FreeBSD, OpenBSD, GhostBSD, Proxmox VE, SystemRescue and Rescuezilla.</Overview>
+  <Category>Tools: Utilities</Category>
+  <WebUI>http://[IP]:[PORT:8080]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/iso-harbor.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/iso-harbor.png</Icon>
+  <ExtraParams>--restart=unless-stopped</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Description>Self-hosted portal for tracking, mirroring and serving operating-system images. New releases are discovered from official sources, downloaded in the background and verified against their published SHA-256 checksum before they are offered for download.</Description>
+  <Networking>
+    <Mode>bridge</Mode>
+    <Publish>
+      <Port>
+        <HostPort>8080</HostPort>
+        <ContainerPort>8080</ContainerPort>
+        <Protocol>tcp</Protocol>
+      </Port>
+    </Publish>
+  </Networking>
+  <Data>
+    <Volume>
+      <HostDir>/mnt/user/appdata/iso-harbor</HostDir>
+      <ContainerDir>/data</ContainerDir>
+      <Mode>rw</Mode>
+    </Volume>
+  </Data>
+  <Environment>
+    <Variable>
+      <Value>99</Value>
+      <Name>PUID</Name>
+      <Mode/>
+    </Variable>
+    <Variable>
+      <Value>100</Value>
+      <Name>PGID</Name>
+      <Mode/>
+    </Variable>
+    <Variable>
+      <Value></Value>
+      <Name>ADMIN_PASSWORD</Name>
+      <Mode/>
+    </Variable>
+    <Variable>
+      <Value>6</Value>
+      <Name>SYNC_INTERVAL_HOURS</Name>
+      <Mode/>
+    </Variable>
+    <Variable>
+      <Value>true</Value>
+      <Name>SYNC_ON_STARTUP</Name>
+      <Mode/>
+    </Variable>
+    <Variable>
+      <Value>true</Value>
+      <Name>SCHEDULER_ENABLED</Name>
+      <Mode/>
+    </Variable>
+    <Variable>
+      <Value>3</Value>
+      <Name>SYNC_CONCURRENCY</Name>
+      <Mode/>
+    </Variable>
+    <Variable>
+      <Value>2</Value>
+      <Name>DOWNLOAD_WORKERS</Name>
+      <Mode/>
+    </Variable>
+    <Variable>
+      <Value>10</Value>
+      <Name>MIN_FREE_GB</Name>
+      <Mode/>
+    </Variable>
+    <Variable>
+      <Value>true</Value>
+      <Name>REQUIRE_CHECKSUM</Name>
+      <Mode/>
+    </Variable>
+    <Variable>
+      <Value></Value>
+      <Name>GITHUB_TOKEN</Name>
+      <Mode/>
+    </Variable>
+    <Variable>
+      <Value></Value>
+      <Name>PUBLIC_URL</Name>
+      <Mode/>
+    </Variable>
+    <Variable>
+      <Value>false</Value>
+      <Name>SECURE_COOKIES</Name>
+      <Mode/>
+    </Variable>
+    <Variable>
+      <Value>45</Value>
+      <Name>HTTP_TIMEOUT</Name>
+      <Mode/>
+    </Variable>
+  </Environment>
+  <Config Name="WebUI" Target="8080" Default="8080" Mode="tcp" Description="Port for the ISO Harbor web interface." Type="Port" Display="always" Required="true" Mask="false">8080</Config>
+  <Config Name="Appdata" Target="/data" Default="/mnt/user/appdata/iso-harbor" Mode="rw" Description="Stores the SQLite database, admin password, session key and all mirrored images. Plan for plenty of free space." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/iso-harbor</Config>
+  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="User ID that owns the files in appdata. Unraid default: 99 (nobody)." Type="Variable" Display="always" Required="true" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="Group ID that owns the files in appdata. Unraid default: 100 (users)." Type="Variable" Display="always" Required="true" Mask="false">100</Config>
+  <Config Name="Admin password" Target="ADMIN_PASSWORD" Default="" Mode="" Description="Optional admin password. Leave empty to generate one on first start (stored in appdata/admin-password.txt and printed in the container log)." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="Sync interval (hours)" Target="SYNC_INTERVAL_HOURS" Default="6" Mode="" Description="How often official sources are checked for new releases." Type="Variable" Display="always" Required="false" Mask="false">6</Config>
+  <Config Name="Sync on startup" Target="SYNC_ON_STARTUP" Default="true" Mode="" Description="Run a source sync shortly after the container starts." Type="Variable" Display="always" Required="false" Mask="false">true</Config>
+  <Config Name="Scheduler enabled" Target="SCHEDULER_ENABLED" Default="true" Mode="" Description="Enable the background sync scheduler." Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
+  <Config Name="Sync concurrency" Target="SYNC_CONCURRENCY" Default="3" Mode="" Description="Number of sources checked in parallel." Type="Variable" Display="advanced" Required="false" Mask="false">3</Config>
+  <Config Name="Download workers" Target="DOWNLOAD_WORKERS" Default="2" Mode="" Description="Number of images downloaded at the same time." Type="Variable" Display="always" Required="false" Mask="false">2</Config>
+  <Config Name="Minimum free GB" Target="MIN_FREE_GB" Default="10" Mode="" Description="Free disk space that ISO Harbor must leave untouched." Type="Variable" Display="always" Required="false" Mask="false">10</Config>
+  <Config Name="Require checksum" Target="REQUIRE_CHECKSUM" Default="true" Mode="" Description="Never mirror automatically when the upstream project publishes no SHA-256 checksum." Type="Variable" Display="always" Required="false" Mask="false">true</Config>
+  <Config Name="GitHub token" Target="GITHUB_TOKEN" Default="" Mode="" Description="Optional GitHub token to raise the API rate limit for GitHub-based sources such as Rescuezilla." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+  <Config Name="Public URL" Target="PUBLIC_URL" Default="" Mode="" Description="Optional public base URL, e.g. https://iso.example.com, used for canonical links." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Secure cookies" Target="SECURE_COOKIES" Default="false" Mode="" Description="Set to true when the WebUI is only reachable via HTTPS through a reverse proxy." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="HTTP timeout" Target="HTTP_TIMEOUT" Default="45" Mode="" Description="Timeout in seconds for requests to official sources." Type="Variable" Display="advanced" Required="false" Mask="false">45</Config>
+</Container>

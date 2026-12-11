@@ -1,0 +1,31 @@
+{
+  "id": "systemrescue",
+  "name": "SystemRescue",
+  "category": "tool",
+  "section": "Rettungssystem",
+  "description": "Bootfähiges Rettungssystem mit Partitionierungs-, Dateisystem- und Netzwerkwerkzeugen für die Reparatur.",
+  "homepage": "https://www.system-rescue.org/",
+  "color": "#DE4B2F",
+  "variants": [
+    {"id": "iso", "name": "ISO-Image", "main": true}
+  ],
+  "arches": [{"id": "x86_64", "name": "x86-64"}],
+  "channels": [
+    {
+      "id": "stable",
+      "name": "Stable",
+      "default": true,
+      "resolver": "page_links",
+      "url": "https://www.system-rescue.org/Download/",
+      "allowed_domains": ["fastly-cdn.system-rescue.org"],
+      "arch": "x86_64",
+      "checksum_from_links": true,
+      "checksum_suffixes": [".sha256"],
+      "files": [
+        {"variant": "iso", "pattern": "^systemrescue-(?P<version>\\d+\\.\\d+)-amd64\\.iso$"}
+      ],
+      "checksums": []
+    }
+  ],
+  "notes": "Die Download-Seite verlinkt das Image auf den Fastly-CDN und die passende .sha256-Datei. Beides wird aus derselben Seite ermittelt."
+}

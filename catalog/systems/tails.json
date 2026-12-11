@@ -1,0 +1,29 @@
+{
+  "id": "tails",
+  "name": "Tails",
+  "category": "linux",
+  "section": "Live-System",
+  "description": "Amnesisches Live-System für Privatsphäre und Anonymität, das standardmäßig über Tor verbindet.",
+  "homepage": "https://tails.net/",
+  "color": "#56347C",
+  "variants": [
+    {"id": "usb", "name": "USB-Image", "main": true}
+  ],
+  "arches": [{"id": "x86_64", "name": "x86-64"}],
+  "channels": [
+    {
+      "id": "stable",
+      "name": "Stable",
+      "default": true,
+      "resolver": "page_links",
+      "url": "https://tails.net/install/download/",
+      "allowed_domains": ["download.tails.net"],
+      "arch": "x86_64",
+      "files": [
+        {"variant": "usb", "pattern": "^tails-amd64-(?P<version>[\\d.]+)\\.iso$"}
+      ],
+      "checksums": []
+    }
+  ],
+  "notes": "Tails veröffentlicht GPG-Signaturen, aber keine SHA-256SUMS-Datei. Auto-Mirror ist deshalb gesperrt; das Image lässt sich im Admin-Bereich bewusst ungeprüft spiegeln oder direkt offiziell laden."
+}

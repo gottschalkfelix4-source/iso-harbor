@@ -1,0 +1,94 @@
+{% from "_icons.html" import icon %}
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>{% block title %}ISO Harbor{% endblock %}</title>
+  <meta name="description" content="ISO Harbor – selbst gehostetes Portal für Betriebssystem-Images mit automatischer Versionserkennung und Mirror.">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="{{ settings.public_url }}{{ request.url.path }}">
+  <link rel="stylesheet" href="/static/style.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("isoharbor-theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <div class="orb orb-one"></div>
+    <div class="orb orb-two"></div>
+    <div class="grid-lines"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/" aria-label="ISO Harbor Startseite">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
+        <span class="brand-text">ISO <b>Harbor</b></span>
+      </a>
+
+      <nav class="main-nav" aria-label="Hauptnavigation">
+        <a href="/" class="{% if request.url.path == '/' %}active{% endif %}">Katalog</a>
+        <a href="/downloads" class="{% if request.url.path == '/downloads' %}active{% endif %}">Mirror</a>
+        <a href="/activity" class="{% if request.url.path == '/activity' %}active{% endif %}">Aktivität</a>
+        <a href="/admin" class="{% if request.url.path.startswith('/admin') %}active{% endif %}">Admin</a>
+      </nav>
+
+      <div class="header-tools">
+        {% if sync_running %}
+          <span class="sync-live" title="Synchronisierung läuft"><span class="pulse-dot"></span> Sync</span>
+        {% endif %}
+        <button class="icon-button theme-toggle" type="button" aria-label="Farbschema wechseln" title="Farbschema wechseln">
+          <span class="theme-icon-dark">{{ icon("sun", 17) }}</span>
+          <span class="theme-icon-light">{{ icon("moon", 17) }}</span>
+        </button>
+        {% if is_admin %}
+          <a href="/admin" class="admin-chip">{{ icon("lock", 14) }} Admin</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {% set saved = request.query_params.get('saved') %}
+    {% set queued = request.query_params.get('queued') %}
+    {% set synced = request.query_params.get('sync') %}
+    {% if saved or queued or synced %}
+      <div class="shell">
+        <div class="notice success">
+          {{ icon("check", 16) }}
+          <span>{% if saved %}Änderungen gespeichert.{% elif queued %}Download wurde eingereiht.{% else %}Synchronisierung wurde gestartet.{% endif %}</span>
+        </div>
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark small" aria-hidden="true"><span></span><span></span><span></span></span>
+        <div>
+          <strong>ISO Harbor</strong>
+          <p>Ein Hafen für Betriebssysteme. Selbst gehostet, offen erweiterbar.</p>
+        </div>
+      </div>
+      <div class="footer-notes">
+        <p>Alle Images stammen von den offiziellen Servern der jeweiligen Projekte. Prüfsummen werden, sofern veröffentlicht, gegen die SHA-256-Summe verifiziert.</p>
+        <p class="footer-meta">Version {{ app_version }} · Laufzeit Python · <a href="/healthz">Status</a> · <a href="/admin">Verwaltung</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{
+  "id": "rocky",
+  "name": "Rocky Linux",
+  "category": "linux",
+  "section": "Enterprise Linux",
+  "description": "Community-getriebener RHEL-Nachbau mit langem Support und voller Kompatibilität zum Enterprise-Ökosystem.",
+  "homepage": "https://rockylinux.org/",
+  "color": "#10B981",
+  "variants": [
+    {"id": "minimal", "name": "Minimal", "main": true},
+    {"id": "dvd", "name": "DVD"},
+    {"id": "boot", "name": "Boot (Netinstall)"}
+  ],
+  "arches": [{"id": "x86_64", "name": "x86-64"}],
+  "channels": [
+    {
+      "id": "stable",
+      "name": "Stable",
+      "default": true,
+      "resolver": "versioned_directory",
+      "index_url": "https://dl.rockylinux.org/pub/rocky/",
+      "version_pattern": "^(?P<version>\\d+)/$",
+      "version_from": "file",
+      "folder": "{version_dir}/isos/x86_64/",
+      "arch": "x86_64",
+      "files": [
+        {"variant": "minimal", "pattern": "^Rocky-(?P<version>\\d+\\.\\d+)-x86_64-minimal\\.iso$"},
+        {"variant": "dvd", "pattern": "^Rocky-(?P<version>\\d+\\.\\d+)-x86_64-dvd\\.iso$"},
+        {"variant": "boot", "pattern": "^Rocky-(?P<version>\\d+\\.\\d+)-x86_64-boot\\.iso$"}
+      ],
+      "checksums": ["{filename}.CHECKSUM"]
+    }
+  ],
+  "notes": "Die Versionsordner 8/9/10 enthalten neben stabilen Images auch datierte Nightly-Composes; das Muster akzeptiert nur die offiziellen x.y-Dateinamen."
+}

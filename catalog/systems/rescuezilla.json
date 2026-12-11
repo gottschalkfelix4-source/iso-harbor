@@ -1,0 +1,34 @@
+{
+  "id": "rescuezilla",
+  "name": "Rescuezilla",
+  "category": "tool",
+  "section": "Backup & Recovery",
+  "description": "Grafische Oberfläche für Clonezilla: Backups, Wiederherstellung und Laufwerksklone per Live-USB.",
+  "homepage": "https://rescuezilla.com/",
+  "color": "#8B5CF6",
+  "variants": [
+    {"id": "noble", "name": "Ubuntu 24.04 (Noble)", "main": true},
+    {"id": "oracular", "name": "Ubuntu 24.10 (Oracular)"},
+    {"id": "questing", "name": "Ubuntu 25.10 (Questing)"},
+    {"id": "resolute", "name": "Ubuntu 26.04 (Resolute)"}
+  ],
+  "arches": [{"id": "x86_64", "name": "x86-64"}],
+  "channels": [
+    {
+      "id": "stable",
+      "name": "Stable",
+      "default": true,
+      "resolver": "github_releases",
+      "repo": "rescuezilla/rescuezilla",
+      "arch": "x86_64",
+      "files": [
+        {"variant": "noble", "pattern": "^rescuezilla-(?P<version>[\\d.]+)-64bit\\.noble\\.iso$"},
+        {"variant": "oracular", "pattern": "^rescuezilla-(?P<version>[\\d.]+)-64bit\\.oracular\\.iso$"},
+        {"variant": "questing", "pattern": "^rescuezilla-(?P<version>[\\d.]+)-64bit\\.questing\\.iso$"},
+        {"variant": "resolute", "pattern": "^rescuezilla-(?P<version>[\\d.]+)-64bit\\.resolute\\.iso$"}
+      ],
+      "checksums": []
+    }
+  ],
+  "notes": "Rescuezilla veröffentlicht ISOs als GitHub-Releases. GitHub liefert zu jedem Asset einen SHA-256-Digest, der direkt übernommen wird. Ohne GITHUB_TOKEN gilt das API-Limit von 60 Anfragen pro Stunde."
+}

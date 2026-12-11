@@ -1,0 +1,56 @@
+{
+  "id": "fedora",
+  "name": "Fedora",
+  "category": "linux",
+  "section": "Distribution",
+  "description": "Modernes Linux mit kurzem Release-Zyklus, aktuellen Paketen und vielen offiziellen Editions.",
+  "homepage": "https://fedoraproject.org/",
+  "color": "#51A2DA",
+  "featured": true,
+  "variants": [
+    {"id": "workstation", "name": "Workstation", "main": true},
+    {"id": "kde", "name": "KDE Plasma"},
+    {"id": "server-dvd", "name": "Server (DVD)"},
+    {"id": "server-netinst", "name": "Server (Netinstall)"},
+    {"id": "silverblue", "name": "Silverblue"}
+  ],
+  "arches": [{"id": "x86_64", "name": "x86-64"}],
+  "channels": [
+    {
+      "id": "stable",
+      "name": "Stable",
+      "default": true,
+      "resolver": "fedora",
+      "url": "https://fedoraproject.org/releases.json",
+      "mode": "stable",
+      "arch": "x86_64",
+      "feed_arch": "x86_64",
+      "files": [
+        {"variant": "workstation", "pattern": "^Fedora-Workstation-Live-.*\\.x86_64\\.iso$"},
+        {"variant": "kde", "pattern": "^Fedora-KDE-Desktop-Live-.*\\.x86_64\\.iso$"},
+        {"variant": "server-dvd", "pattern": "^Fedora-Server-dvd-x86_64-.*\\.iso$"},
+        {"variant": "server-netinst", "pattern": "^Fedora-Server-netinst-x86_64-.*\\.iso$"},
+        {"variant": "silverblue", "pattern": "^Fedora-Silverblue-Installer-.*\\.x86_64\\.iso$"}
+      ],
+      "checksums": []
+    },
+    {
+      "id": "testing",
+      "name": "Testing / Beta",
+      "resolver": "fedora",
+      "url": "https://fedoraproject.org/releases.json",
+      "mode": "testing",
+      "arch": "x86_64",
+      "feed_arch": "x86_64",
+      "files": [
+        {"variant": "workstation", "pattern": "^Fedora-Workstation-Live-.*\\.x86_64\\.iso$"},
+        {"variant": "kde", "pattern": "^Fedora-KDE-Desktop-Live-.*\\.x86_64\\.iso$"},
+        {"variant": "server-dvd", "pattern": "^Fedora-Server-dvd-x86_64-.*\\.iso$"},
+        {"variant": "server-netinst", "pattern": "^Fedora-Server-netinst-x86_64-.*\\.iso$"},
+        {"variant": "silverblue", "pattern": "^Fedora-Silverblue-Installer-.*\\.x86_64\\.iso$"}
+      ],
+      "checksums": []
+    }
+  ],
+  "notes": "Der offizielle releases.json-Feed liefert Datei-URL, Größe und SHA-256 direkt mit. Beta-Images werden nur im Testing-Kanal angeboten."
+}

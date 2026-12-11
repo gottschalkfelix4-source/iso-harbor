@@ -1,0 +1,31 @@
+{
+  "id": "archlinux",
+  "name": "Arch Linux",
+  "category": "linux",
+  "section": "Distribution",
+  "description": "Schlankes Rolling-Release-Linux mit aktuellem Kernel und dem legendären Arch Wiki.",
+  "homepage": "https://archlinux.org/download/",
+  "color": "#1793D1",
+  "featured": true,
+  "variants": [
+    {"id": "live", "name": "Live-Installer", "main": true}
+  ],
+  "arches": [{"id": "x86_64", "name": "x86-64"}],
+  "channels": [
+    {
+      "id": "rolling",
+      "name": "Rolling",
+      "default": true,
+      "resolver": "archlinux",
+      "feed": "https://archlinux.org/releng/releases/json/",
+      "mirror": "https://geo.mirror.pkgbuild.com",
+      "variant": "live",
+      "arch": "x86_64",
+      "files": [
+        {"variant": "live", "pattern": "^archlinux-\\d{4}\\.\\d{2}\\.\\d{2}-x86_64\\.iso$"}
+      ],
+      "checksums": []
+    }
+  ],
+  "notes": "Der JSON-Feed von archlinux.org enthält Release-Datum, SHA-256 und Dateigröße. Geladen wird über den offiziellen CDN-Mirror geo.mirror.pkgbuild.com."
+}

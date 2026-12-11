@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}ISO Harbor · Betriebssystem-Images, immer aktuell{% endblock %}
+{% block content %}
+<section class="hero shell">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="live-dot"></span> SELF-HOSTED OS MIRROR</div>
+    <h1>Ein Hafen für<br><span class="gradient-text">jedes Betriebssystem.</span></h1>
+    <p class="hero-lead">
+      ISO Harbor beobachtet die offiziellen Download-Quellen, erkennt neue Releases
+      und spiegelt sie automatisch. Jede Datei wird gegen die veröffentlichte
+      SHA-256-Prüfsumme geprüft – bevor sie im Portal landet.
+    </p>
+    <div class="hero-actions">
+      <a href="#katalog" class="btn primary">{{ icon("arrow-right", 17) }} Katalog entdecken</a>
+      <a href="/downloads" class="btn ghost">{{ icon("hard-drive", 17) }} Mirror ansehen</a>
+    </div>
+  </div>
+
+  <div class="hero-panel" aria-label="Status">
+    <div class="panel-head">
+      <span class="panel-title">Hafenstatus</span>
+      <span class="status-chip {% if summary.sync_status == 'error' %}error{% elif summary.sync_status == 'running' %}active{% else %}ready{% endif %}">
+        <span class="status-dot"></span>
+        {% if summary.sync_status == 'running' %}Synchronisiert{% elif summary.sync_status == 'error' %}Achtung{% else %}Bereit{% endif %}
+      </span>
+    </div>
+    <div class="panel-grid">
+      <div class="panel-stat">
+        <span class="panel-value">{{ cards|length }}</span>
+        <span class="panel-label">Systeme</span>
+      </div>
+      <div class="panel-stat">
+        <span class="panel-value">{{ stats.releases }}</span>
+        <span class="panel-label">Versionen</span>
+      </div>
+      <div class="panel-stat">
+        <span class="panel-value">{{ stats.ready }}</span>
+        <span class="panel-label">Im Mirror</span>
+      </div>
+      <div class="panel-stat">
+        <span class="panel-value">{{ stats.storage|bytes }}</span>
+        <span class="panel-label">Speicher</span>
+      </div>
+    </div>
+    <div class="panel-foot">
+      <span>{{ icon("clock", 15) }} Letzter Sync</span>
+      <strong>{{ summary.last_sync_at|relative }}</strong>
+    </div>
+    <div class="panel-foot subtle">
+      <span>{{ icon("shield", 15) }} Verifiziert</span>
+      <strong>{{ stats.verified }} / {{ stats.ready }} Dateien</strong>
+    </div>
+  </div>
+</section>
+
+<section class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    {% for system in cards %}<span style="--dot: {{ system.system.color }}">{{ system.system.name }}</span>{% endfor %}
+    {% for system in cards %}<span style="--dot: {{ system.system.color }}">{{ system.system.name }}</span>{% endfor %}
+  </div>
+</section>
+
+<section class="catalog shell" id="katalog">
+  {% if followed_count == 0 %}
+    <div class="notice info">
+      {{ icon("refresh", 17) }}
+      <div>
+        <strong>Noch kein Auto-Mirror aktiv.</strong>
+        ISO Harbor beobachtet bereits alle Quellen und zeigt offizielle Download-Links.
+        Zum automatischen Spiegeln im <a href="/admin" class="inline-link">Admin-Bereich</a>
+        ein System verfolgen – neue Versionen werden dann von selbst geladen und geprüft.
+      </div>
+    </div>
+  {% endif %}
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">KATALOG</div>
+      <h2>Systeme im Hafen</h2>
+    </div>
+    {% if is_admin %}
+      <form action="/admin/sync" method="post">
+        <button class="btn ghost small" type="submit" {% if sync_running %}disabled{% endif %}>
+          {{ icon("refresh", 15) }} {% if sync_running %}Synchronisiert…{% else %}Alle Quellen prüfen{% endif %}
+        </button>
+      </form>
+    {% endif %}
+  </div>
+
+  <div class="catalog-toolbar">
+    <label class="search-field">
+      {{ icon("search", 18) }}
+      <input type="search" id="system-search" placeholder="System suchen – z. B. Debian, BSD, Proxmox …"
+             autocomplete="off" spellcheck="false" aria-label="System suchen">
+      <span class="search-count" id="search-count">{{ cards|length }}</span>
+    </label>
+    <div class="filter-chips" role="group" aria-label="Kategorie filtern">
+      <button type="button" class="chip active" data-filter="all">Alle</button>
+      {% for category, label, count in categories %}
+        <button type="button" class="chip" data-filter="{{ category }}">{{ label }} <span>{{ count }}</span></button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="system-grid" id="system-grid">
+    {% for card in cards %}
+      {% set system = card.system %}
+      {% set display = card.display %}
+      <article class="system-card"
+               style="--accent: {{ system.color }}"
+               data-category="{{ system.category }}"
+               data-search="{{ (system.name ~ ' ' ~ system.id ~ ' ' ~ system.description ~ ' ' ~ system.section)|lower }}">
+        <div class="card-top">
+          <span class="monogram">{{ system.monogram }}</span>
+          <div class="card-badges">
+            <span class="badge">{{ category_labels.get(system.category, system.category) }}</span>
+            {% if card.followed and card.state.auto_download %}
+              <span class="follow-badge" title="Automatisch gespiegelt">{{ icon("refresh", 12) }} AUTO</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="card-body">
+          <h3><a href="/os/{{ system.id }}">{{ system.name }}</a></h3>
+          <p>{{ system.description }}</p>
+        </div>
+
+        <div class="card-version">
+          {% if display %}
+            <div class="version-line">
+              <span class="version-tag">{{ display.version }}</span>
+              {% if display.status == 'ready' %}
+                <span class="status-chip ready"><span class="status-dot"></span>Mirror</span>
+              {% elif display.status in ['queued', 'downloading', 'verifying'] %}
+                <span class="status-chip active"><span class="status-dot"></span>{{ display.status|status_label }}</span>
+              {% elif display.status == 'error' %}
+                <span class="status-chip error"><span class="status-dot"></span>Fehler</span>
+              {% else %}
+                <span class="status-chip muted"><span class="status-dot"></span>Upstream</span>
+              {% endif %}
+            </div>
+            <div class="version-meta">
+              <span>{{ system.variant(display.variant).name if system.variant(display.variant) else display.variant }}</span>
+              <span>·</span>
+              <span>{{ display.channel }}</span>
+              <span>·</span>
+              <span>{{ display.arch }}</span>
+              {% if display.size %}<span>·</span><span>{{ display.size|bytes }}</span>{% endif %}
+            </div>
+          {% else %}
+            <div class="version-line">
+              <span class="version-tag muted">–</span>
+              <span class="status-chip muted"><span class="status-dot"></span>Nicht synchronisiert</span>
+            </div>
+            <div class="version-meta">
+              <span>Noch keine Metadaten</span>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="card-foot">
+          <div class="card-links">
+            <a href="/os/{{ system.id }}" class="text-link">Details {{ icon("arrow-right", 13) }}</a>
+            {% if card.ready_count %}
+              <span class="micro">{{ card.ready_count }} Datei{% if card.ready_count != 1 %}en{% endif %} · {{ card.ready_bytes|bytes }}</span>
+            {% elif card.release_count %}
+              <span class="micro">{{ card.release_count }} Version{% if card.release_count != 1 %}en{% endif %} erkannt</span>
+            {% endif %}
+          </div>
+          <div class="card-actions">
+            {% if card.local_url %}
+              <a href="{{ card.local_url }}" class="btn primary small">{{ icon("download", 14) }} Laden</a>
+            {% elif display %}
+              <a href="{{ display.url }}" class="btn ghost small" target="_blank" rel="noopener">{{ icon("external", 14) }} Offiziell</a>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+
+  <div class="empty-state" id="empty-state" hidden>
+    <span class="monogram large">?</span>
+    <h3>Kein System gefunden</h3>
+    <p>Versuche einen anderen Suchbegriff oder wähle „Alle“.</p>
+  </div>
+</section>
+
+<section class="how shell">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">SO FUNKTIONIERT'S</div>
+      <h2>Von der Quelle bis zum Download</h2>
+    </div>
+  </div>
+  <div class="feature-grid">
+    <article class="feature">
+      <span class="feature-icon">{{ icon("refresh", 22) }}</span>
+      <span class="feature-number">01</span>
+      <h3>Quellen beobachten</h3>
+      <p>Der Scheduler fragt die offiziellen Verzeichnisse, Release-Feeds und GitHub-Projekte ab. Neue Versionen werden erkannt, ohne dass jemand klicken muss.</p>
+    </article>
+    <article class="feature">
+      <span class="feature-icon">{{ icon("shield", 22) }}</span>
+      <span class="feature-number">02</span>
+      <h3>Prüfen, nicht raten</h3>
+      <p>Vor dem Spiegeln wird die SHA-256-Summe aus der Quelle geladen und die Datei nach dem Download erneut gehasht. Stimmt etwas nicht, wird nichts übernommen.</p>
+    </article>
+    <article class="feature">
+      <span class="feature-icon">{{ icon("server", 22) }}</span>
+      <span class="feature-number">03</span>
+      <h3>Selbst bereitstellen</h3>
+      <p>Fertige Images liegen lokal und werden mit Range-Support ausgeliefert – schnell im LAN, unabhängig von der Auslastung fremder Mirror.</p>
+    </article>
+  </div>
+</section>
+{% endblock %}

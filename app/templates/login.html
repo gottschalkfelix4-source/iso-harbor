@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Admin-Anmeldung · ISO Harbor{% endblock %}
+{% block content %}
+<section class="auth-wrap shell">
+  <div class="auth-card">
+    <span class="monogram xl" style="--accent: #38bdf8">IH</span>
+    <div class="eyebrow">ADMINISTRATION</div>
+    <h1>Willkommen an Bord.</h1>
+    <p>Melde dich an, um Systeme zu verfolgen, Mirror-Einstellungen zu ändern und Synchronisierungen zu starten.</p>
+
+    {% if error %}
+      <div class="notice error">{{ icon("alert", 16) }} {{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="/admin/login" class="auth-form">
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <label class="field">
+        <span>Admin-Passwort</span>
+        <input type="password" name="password" autocomplete="current-password" autofocus required>
+      </label>
+      <button type="submit" class="btn primary wide">{{ icon("lock", 16) }} Anmelden</button>
+    </form>
+
+    <p class="auth-hint">
+      Das Initialpasswort liegt auf dem Server in <code>{{ password_file }}</code>.
+      Mit der Umgebungsvariable <code>ADMIN_PASSWORD</code> lässt es sich vorgeben.
+    </p>
+  </div>
+</section>
+{% endblock %}

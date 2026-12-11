@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Mirror · ISO Harbor{% endblock %}
+{% block content %}
+<section class="page-hero shell">
+  <div class="eyebrow">LOKALER MIRROR</div>
+  <div class="page-hero-row">
+    <div>
+      <h1>Bereit zum <span class="gradient-text">Herunterladen.</span></h1>
+      <p class="page-lead">Alle Dateien liegen auf diesem Server, wurden gegen ihre offizielle SHA-256-Summe geprüft und werden mit Range-Support ausgeliefert.</p>
+    </div>
+    <div class="page-hero-stat">
+      <span>{{ ready|length }}</span>
+      <small>Dateien</small>
+    </div>
+    <div class="page-hero-stat">
+      <span>{{ stats.storage|bytes }}</span>
+      <small>Speicher</small>
+    </div>
+  </div>
+</section>
+
+<section class="shell downloads-section">
+  <div class="catalog-toolbar">
+    <label class="search-field">
+      {{ icon("search", 18) }}
+      <input type="search" id="download-search" placeholder="Dateien durchsuchen – System, Version, Dateiname …" autocomplete="off" spellcheck="false">
+      <span class="search-count" id="download-count">{{ ready|length }}</span>
+    </label>
+    <div class="toolbar-note">{{ icon("shield", 15) }} {{ stats.verified }} von {{ stats.ready }} Dateien verifiziert</div>
+  </div>
+
+  {% if ready %}
+    <div class="table-wrap card-table">
+      <table class="data-table" id="download-table">
+        <thead>
+          <tr>
+            <th>System</th>
+            <th>Version</th>
+            <th>Datei</th>
+            <th>Größe</th>
+            <th>Prüfsumme</th>
+            <th>Hinzugefügt</th>
+            <th class="actions-col">Download</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in ready %}
+            <tr data-search="{{ (row.system_name ~ ' ' ~ row.version ~ ' ' ~ row.filename ~ ' ' ~ row.variant_name)|lower }}">
+              <td>
+                <a href="/os/{{ row.system_id }}" class="table-system">
+                  <span class="mini-monogram" style="--accent: {{ row.system_color }}">{{ row.system_monogram }}</span>
+                  <span>{{ row.system_name }}</span>
+                </a>
+              </td>
+              <td>
+                <span class="mono strong">{{ row.version }}</span>
+                <div class="micro">{{ row.channel }} · {{ row.variant_name }} · {{ row.arch }}</div>
+              </td>
+              <td class="mono filename-cell" title="{{ row.filename }}">{{ row.filename }}</td>
+              <td class="no-wrap">{{ row.size|bytes }}</td>
+              <td>
+                {% if row.verified %}
+                  <span class="verified-badge">{{ icon("shield", 12) }} OK</span>
+                {% else %}
+                  <span class="status-chip muted"><span class="status-dot"></span>Ungeprüft</span>
+                {% endif %}
+              </td>
+              <td class="no-wrap">{{ row.downloaded_at|relative }}</td>
+              <td class="actions-col">
+                <a href="/files/{{ row.id }}" class="btn primary small">{{ icon("download", 14) }} Laden</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="empty-state" id="download-empty" hidden>
+      <h3>Kein Treffer</h3>
+      <p>Für diesen Suchbegriff gibt es keine gespiegelte Datei.</p>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <span class="monogram large">{{ icon("hard-drive", 28) }}</span>
+      <h3>Der Mirror ist noch leer</h3>
+      <p>Folge einem System im Admin-Bereich. ISO Harbor lädt die neuesten Images dann automatisch herunter und prüft sie.</p>
+      <a href="/" class="btn primary">{{ icon("arrow-right", 15) }} Zum Katalog</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

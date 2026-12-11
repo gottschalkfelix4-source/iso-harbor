@@ -1,0 +1,28 @@
+{
+  "id": "qubes",
+  "name": "Qubes OS",
+  "category": "linux",
+  "section": "Sicherheit",
+  "description": "Sicherheitsorientiertes Desktop-Betriebssystem, das Anwendungen in isolierte Xen-VMs aufteilt.",
+  "homepage": "https://www.qubes-os.org/downloads/",
+  "color": "#3B82F6",
+  "variants": [
+    {"id": "iso", "name": "Installer-ISO", "main": true}
+  ],
+  "arches": [{"id": "x86_64", "name": "x86-64"}],
+  "channels": [
+    {
+      "id": "stable",
+      "name": "Stable",
+      "default": true,
+      "resolver": "flat_directory",
+      "url": "https://mirrors.edge.kernel.org/qubes/iso/",
+      "arch": "x86_64",
+      "files": [
+        {"variant": "iso", "pattern": "^Qubes-R(?P<version>\\d+\\.\\d+(?:\\.\\d+)?)-x86_64\\.iso$"}
+      ],
+      "checksums": ["{filename}.DIGESTS"]
+    }
+  ],
+  "notes": "Release-Kandidaten (-rcN) werden ignoriert. Die .DIGESTS-Datei enthält SHA256 und SHA512; verwendet wird die SHA-256-Zeile."
+}
