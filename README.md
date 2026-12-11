@@ -103,23 +103,24 @@ Es konfiguriert PUID/PGID (`99/100`), den WebUI-Port `8080`, das Appdata-Verzeic
 
 Installation:
 
-1. **Apps → Settings → Template Repositories** öffnen.
-2. Diese URL hinzufügen:
+1. **Docker → Template Repositories** öffnen.
+2. Diese Repository-URL hinzufügen:
 
    ```
-   https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/iso-harbor.xml
+   https://github.com/gottschalkfelix4-source/iso-harbor
    ```
 
-3. Nach **ISO Harbor** suchen und installieren.
+3. Auf **Docker → Add Container** wechseln und **ISO-Harbor** als Template wählen.
 4. Nach dem Start das Admin-Passwort lesen:
 
    ```bash
    cat /mnt/user/appdata/iso-harbor/admin-password.txt
    ```
 
-Details und manuelle Installation: [`unraid/README.md`](unraid/README.md). Das
-GHCR-Paket muss öffentlich sein, damit Unraid es ohne Login ziehen kann; die
-Ein-Klick-Umstellung ist dort beschrieben.
+Alternativ lässt sich die XML direkt herunterladen und unter
+`/boot/config/plugins/dockerMan/templates-user/` ablegen. Details:
+[`unraid/README.md`](unraid/README.md). Das GHCR-Image ist öffentlich und
+multi-arch (amd64/arm64) verfügbar.
 
 ## Wie die Automatik funktioniert
 

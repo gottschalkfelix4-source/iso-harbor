@@ -5,25 +5,30 @@ The template `iso-harbor.xml` installs ISO Harbor from the prebuilt container im
 
 ## Install
 
-### Community Applications (recommended)
+### Template repository (recommended)
 
-1. In Unraid open **Apps**.
-2. Add this template URL under **Settings → Community Applications → Template Repositories**:
+1. In Unraid open **Docker → Template Repositories**.
+2. Add this repository URL:
 
    ```
-   https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/iso-harbor.xml
+   https://github.com/gottschalkfelix4-source/iso-harbor
    ```
 
-3. Search for **ISO Harbor** and install it.
-4. Open the WebUI at `http://<unraid-ip>:8080`.
+3. Save and switch back to **Docker → Add Container**.
+4. Choose **ISO-Harbor** from the template dropdown.
+5. Adjust port, appdata path and download workers if needed, then create the container.
+6. Open the WebUI at `http://<unraid-ip>:8080`.
 
-### Manual template
+### Direct template XML
 
-1. Download `iso-harbor.xml`.
-2. On the Unraid **Docker** page choose **Add Container**.
-3. Paste the XML into the template editor (or place it in
-   `/boot/config/plugins/dockerMan/templates-user/`).
-4. Adjust the port, appdata path and download workers if needed.
+Download the XML from:
+
+```
+https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/iso-harbor.xml
+```
+
+Place it in `/boot/config/plugins/dockerMan/templates-user/` (or paste it into the
+template editor on the Docker page), then create the container.
 
 ## Defaults
 
@@ -61,11 +66,10 @@ Images are large. The template stores everything under
 `/mnt/user/appdata/iso-harbor` by default. Change the **Appdata** path to a pool or array
 share with enough free space. `MIN_FREE_GB` keeps the configured reserve untouched.
 
-## Container image visibility
+## Container image
 
-The GitHub Actions workflow publishes the image to GHCR. If the package is still private,
-set it to public once in the package settings on GitHub:
+The GitHub Actions workflow publishes a multi-arch image (amd64 and arm64) to
+`ghcr.io/gottschalkfelix4-source/iso-harbor:latest`. The package is public and can be
+pulled anonymously. If a pull ever fails with `unauthorized`, check the package visibility:
 
 **Profile → Packages → iso-harbor → Package settings → Change visibility → Public**
-
-Unraid can then pull without registry credentials.
