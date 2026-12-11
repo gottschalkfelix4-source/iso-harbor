@@ -159,6 +159,56 @@ def test_admin_login_and_update(client):
     assert response.status_code == 303
 
 
+def test_windows_link_only_and_eval_rendering(client):
+    store = client.app.state.store
+    store.upsert_release(
+        {
+            "system_id": "windows",
+            "channel": "official",
+            "version": "11",
+            "sort_version": "11.0",
+            "variant": "client",
+            "arch": "x86_64",
+            "filename": "windows-11",
+            "url": "https://www.microsoft.com/en-us/software-download/windows11",
+            "size": None,
+            "sha256": None,
+            "checksum_url": None,
+            "released_at": "2021-10-05",
+            "downloadable": False,
+        }
+    )
+    store.upsert_release(
+        {
+            "system_id": "windows",
+            "channel": "official",
+            "version": "2025",
+            "sort_version": "2025",
+            "variant": "server-eval",
+            "arch": "x86_64",
+            "filename": "SERVER_EVAL_x64FRE_en-us.iso",
+            "url": "https://software-static.download.prss.microsoft.com/example.iso",
+            "size": 100,
+            "sha256": None,
+            "checksum_url": None,
+            "released_at": None,
+            "checksum_optional": True,
+        }
+    )
+    store.mark_latest("windows")
+
+    response = client.get("/os/windows")
+    assert response.status_code == 200
+    assert "Nur offizieller Link" in response.text
+    assert "Offizielle Seite" in response.text
+    assert "Quelle ohne Prüfsumme" in response.text
+    assert "Microsoft veröffentlicht für diese Evaluations-ISOs keine Prüfsumme" in response.text
+
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "Nur Link" in response.text
+
+
 def test_admin_release_actions(client, tmp_path: Path):
     release_id, path = seed_ready_release(client.app, tmp_path)
 
@@ -186,4 +236,4 @@ def test_health(client):
     assert response.status_code == 200
     payload = response.json()
     assert payload["status"] == "ok"
-    assert payload["systems"] == 22
+    assert payload["systems"] == 23

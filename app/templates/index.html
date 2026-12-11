@@ -129,7 +129,9 @@
           {% if display %}
             <div class="version-line">
               <span class="version-tag">{{ display.version }}</span>
-              {% if display.status == 'ready' %}
+              {% if not display.downloadable %}
+                <span class="status-chip muted"><span class="status-dot"></span>Nur Link</span>
+              {% elif display.status == 'ready' %}
                 <span class="status-chip ready"><span class="status-dot"></span>Mirror</span>
               {% elif display.status in ['queued', 'downloading', 'verifying'] %}
                 <span class="status-chip active"><span class="status-dot"></span>{{ display.status|status_label }}</span>
@@ -171,7 +173,9 @@
             {% if card.local_url %}
               <a href="{{ card.local_url }}" class="btn primary small">{{ icon("download", 14) }} Laden</a>
             {% elif display %}
-              <a href="{{ display.url }}" class="btn ghost small" target="_blank" rel="noopener">{{ icon("external", 14) }} Offiziell</a>
+              <a href="{{ display.url }}" class="btn ghost small" target="_blank" rel="noopener">
+                {{ icon("external", 14) }}{% if display.downloadable %} Offiziell{% else %} Offizielle Seite{% endif %}
+              </a>
             {% endif %}
           </div>
         </div>

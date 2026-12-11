@@ -94,6 +94,8 @@ def add_release(
     sha: str | None = None,
     *,
     version: str = "9.9",
+    checksum_optional: bool = False,
+    downloadable: bool = True,
 ):
     release_id, _, _ = store.upsert_release(
         {
@@ -108,6 +110,8 @@ def add_release(
             "sha256": sha if sha is not None else hashlib.sha256(payload).hexdigest(),
             "checksum_url": None,
             "released_at": None,
+            "checksum_optional": checksum_optional,
+            "downloadable": downloadable,
         }
     )
     return release_id
@@ -237,6 +241,58 @@ async def test_missing_checksum_blocks_automatic_download(tmp_path: Path, server
             await manager.stop()
     assert row["status"] == "ready"
     assert row["verified"] == 0
+
+
+@pytest.mark.asyncio
+async def test_checksum_optional_downloads_unverified(tmp_path: Path, server_url: str):
+    settings = make_settings(tmp_path)
+    catalog = load_catalog(settings.catalog_dir)
+    store = Store(tmp_path / "db.sqlite")
+    store.init()
+    store.seed_systems({"alpine": "x86_64"})
+    payload = PAYLOADS["/bad.iso"]
+    release_id = add_release(
+        store,
+        "optional.iso",
+        f"{server_url}/bad.iso",
+        payload,
+        sha=None,
+        checksum_optional=True,
+    )
+    store.update_release(release_id, sha256=None)
+
+    async with httpx.AsyncClient() as client:
+        manager = DownloadManager(store, catalog, settings, client)
+        await manager.start()
+        try:
+            assert manager.enqueue(release_id) is True
+            row = await wait_for_status(store, release_id)
+        finally:
+            await manager.stop()
+
+    assert row["status"] == "ready"
+    assert row["verified"] == 0
+
+
+def test_link_only_release_cannot_be_queued(tmp_path: Path, server_url: str):
+    settings = make_settings(tmp_path)
+    catalog = load_catalog(settings.catalog_dir)
+    store = Store(tmp_path / "db.sqlite")
+    store.init()
+    store.seed_systems({"alpine": "x86_64"})
+    release_id = add_release(
+        store,
+        "page.iso",
+        "https://example.test/download-page",
+        b"",
+        sha=None,
+        downloadable=False,
+    )
+    store.update_release(release_id, sha256=None)
+
+    manager = DownloadManager(store, catalog, settings, None)
+    assert manager.enqueue(release_id) is False
+    assert store.get_release(release_id)["status"] == "remote"
 
 
 def test_retention_removes_old_versions(tmp_path: Path):

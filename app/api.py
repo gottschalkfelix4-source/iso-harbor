@@ -31,6 +31,7 @@ def _release_public(row: dict[str, Any]) -> dict[str, Any]:
         "system_id": row["system_id"],
         "channel": row["channel"],
         "version": row["version"],
+        "sort_version": row.get("sort_version"),
         "variant": row["variant"],
         "arch": row["arch"],
         "filename": row["filename"],
@@ -38,6 +39,8 @@ def _release_public(row: dict[str, Any]) -> dict[str, Any]:
         "size": row.get("size"),
         "sha256": row.get("sha256"),
         "released_at": row.get("released_at"),
+        "downloadable": bool(row.get("downloadable", 1)),
+        "checksum_optional": bool(row.get("checksum_optional")),
         "status": row["status"],
         "verified": bool(row.get("verified")),
         "bytes_done": row.get("bytes_done"),
@@ -231,6 +234,11 @@ async def admin_download(request: Request, release_id: int, body: DownloadReques
     release = request.app.state.store.get_release(release_id)
     if not release:
         raise HTTPException(404, "Release nicht gefunden")
+    if not release.get("downloadable", 1):
+        raise HTTPException(
+            400,
+            "Für diesen Eintrag gibt es nur eine offizielle Downloadseite, keine direkte Datei.",
+        )
     if release["status"] == "ready":
         return {"ok": True, "status": "ready", "download_url": f"/files/{release_id}"}
     force = bool(body.force) if body else False

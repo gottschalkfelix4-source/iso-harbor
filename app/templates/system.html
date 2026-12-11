@@ -3,21 +3,28 @@
 {% block title %}{{ system.name }} · ISO Harbor{% endblock %}
 
 {% macro release_actions(row, compact=false) %}
-  {% if row.status == 'ready' %}
-    <a href="/files/{{ row.id }}" class="btn primary{% if compact %} small{% endif %}">{{ icon("download", 14) }} Herunterladen</a>
-  {% elif is_admin %}
-    <button type="button" class="btn {% if row.sha256 %}primary{% else %}ghost{% endif %}{% if compact %} small{% endif %}"
-            data-queue="{{ row.id }}" data-force="0">
-      {{ icon("download", 14) }} {% if row.status == 'error' %}Erneut{% else %}Spiegeln{% endif %}
-    </button>
-  {% endif %}
-  <a href="{{ row.url }}" class="btn ghost{% if compact %} small{% endif %}" target="_blank" rel="noopener" title="Vom offiziellen Server laden">
-    {{ icon("external", 14) }}{% if not compact %} Offiziell{% endif %}
-  </a>
-  {% if is_admin and row.status == 'ready' %}
-    <button type="button" class="icon-button danger" data-remove="{{ row.id }}" title="Lokale Kopie entfernen">
-      {{ icon("hard-drive", 15) }}
-    </button>
+  {% if not row.downloadable %}
+    <a href="{{ row.url }}" class="btn primary{% if compact %} small{% endif %}" target="_blank" rel="noopener">
+      {{ icon("external", 14) }} Offizielle Seite
+    </a>
+  {% else %}
+    {% if row.status == 'ready' %}
+      <a href="/files/{{ row.id }}" class="btn primary{% if compact %} small{% endif %}">{{ icon("download", 14) }} Herunterladen</a>
+    {% elif is_admin %}
+      <button type="button" class="btn {% if row.sha256 or row.checksum_optional %}primary{% else %}ghost{% endif %}{% if compact %} small{% endif %}"
+              data-queue="{{ row.id }}" data-force="0"
+              {% if row.checksum_optional and not row.sha256 %}title="Microsoft veröffentlicht keine SHA-256; der Download wird als ungeprüft markiert."{% endif %}>
+        {{ icon("download", 14) }} {% if row.status == 'error' %}Erneut{% else %}Spiegeln{% endif %}
+      </button>
+    {% endif %}
+    <a href="{{ row.url }}" class="btn ghost{% if compact %} small{% endif %}" target="_blank" rel="noopener" title="Vom offiziellen Server laden">
+      {{ icon("external", 14) }}{% if not compact %} Offiziell{% endif %}
+    </a>
+    {% if is_admin and row.status == 'ready' %}
+      <button type="button" class="icon-button danger" data-remove="{{ row.id }}" title="Lokale Kopie entfernen">
+        {{ icon("hard-drive", 15) }}
+      </button>
+    {% endif %}
   {% endif %}
 {% endmacro %}
 
@@ -97,6 +104,17 @@
     </div>
   {% endif %}
 
+  {% if link_only %}
+    <div class="notice info">
+      {{ icon("external", 17) }}
+      <div>
+        <strong>Teilweise nur offizielle Links.</strong>
+        Für diese Einträge bietet Microsoft keinen direkten ISO-Download mehr an.
+        Die Versionen sind dokumentiert und verlinken auf die offiziellen Microsoft-Seiten.
+      </div>
+    </div>
+  {% endif %}
+
   {% if missing_checksums %}
     <div class="notice warn">
       {{ icon("shield", 17) }}
@@ -104,6 +122,17 @@
         <strong>Keine Prüfsumme veröffentlicht.</strong>
         Für einzelne Dateien bietet die Quelle keine SHA-256-Summe an. Automatisches Spiegeln ist deshalb deaktiviert;
         ein manueller Download ist als „ungeprüft“ möglich.
+      </div>
+    </div>
+  {% endif %}
+
+  {% if unverified_sources %}
+    <div class="notice warn">
+      {{ icon("shield", 17) }}
+      <div>
+        <strong>Offizielle Quelle ohne SHA-256.</strong>
+        Microsoft veröffentlicht für diese Evaluations-ISOs keine Prüfsumme. Downloads werden gespiegelt,
+        aber in der Oberfläche ausdrücklich als „ungeprüft“ markiert.
       </div>
     </div>
   {% endif %}
@@ -143,24 +172,29 @@
             <div class="latest-main">
               <div class="latest-version-line">
                 <span class="version-big">{{ latest.version }}</span>
-                <span class="status-chip {{ latest.status|status_class }}">
-                  <span class="status-dot"></span>{{ latest.status|status_label }}
-                </span>
-                {% if latest.verified %}
-                  <span class="verified-badge">{{ icon("shield", 13) }} Geprüft</span>
+                {% if not latest.downloadable %}
+                  <span class="status-chip muted"><span class="status-dot"></span>Nur offizieller Link</span>
+                {% else %}
+                  <span class="status-chip {{ latest.status|status_class }}">
+                    <span class="status-dot"></span>{{ latest.status|status_label }}
+                  </span>
+                  {% if latest.verified %}
+                    <span class="verified-badge">{{ icon("shield", 13) }} Geprüft</span>
+                  {% elif latest.status == 'ready' %}
+                    <span class="status-chip queued"><span class="status-dot"></span>Ungeprüft</span>
+                  {% endif %}
                 {% endif %}
               </div>
               <div class="filename mono">{{ latest.filename }}</div>
               <div class="release-facts">
-                <span>{{ latest.size|bytes }}</span>
-                <span>·</span>
+                {% if latest.downloadable %}<span>{{ latest.size|bytes }}</span><span>·</span>{% endif %}
                 <span>{{ latest.channel }}</span>
                 <span>·</span>
                 <span>Entdeckt {{ latest.first_seen|dt }}</span>
                 {% if latest.released_at %}<span>·</span><span>Release {{ latest.released_at }}</span>{% endif %}
               </div>
 
-              {% if latest.status == 'downloading' or latest.status == 'queued' or latest.status == 'verifying' %}
+              {% if latest.downloadable and (latest.status == 'downloading' or latest.status == 'queued' or latest.status == 'verifying') %}
                 {% set pct = ((latest.bytes_done / latest.size * 100) if latest.size else 0) %}
                 <div class="progress" title="{{ latest.bytes_done|bytes }} von {{ latest.size|bytes }}">
                   <span style="width: {{ pct }}%"></span>
@@ -179,11 +213,15 @@
             <div class="latest-side">
               <div class="checksum-box">
                 <span class="checksum-label">SHA-256</span>
-                {% if latest.sha256 %}
+                {% if not latest.downloadable %}
+                  <code class="muted">keine Datei im Portal</code>
+                {% elif latest.sha256 %}
                   <code title="{{ latest.sha256 }}">{{ latest.sha256|short_hash(20) }}</code>
                   <button type="button" class="icon-button" data-copy="{{ latest.sha256 }}" title="Prüfsumme kopieren">
                     {{ icon("copy", 14) }}
                   </button>
+                {% elif latest.checksum_optional %}
+                  <code class="muted">Quelle ohne Prüfsumme</code>
                 {% else %}
                   <code class="muted">nicht veröffentlicht</code>
                 {% endif %}
@@ -219,11 +257,15 @@
                         <td class="mono filename-cell" title="{{ row.filename }}">{{ row.filename }}</td>
                         <td>{{ row.size|bytes }}</td>
                         <td>
-                          <span class="status-chip {{ row.status|status_class }}">
-                            <span class="status-dot"></span>{{ row.status|status_label }}
-                          </span>
-                          {% if row.status == 'error' and row.error %}
-                            <div class="tiny-error" title="{{ row.error }}">{{ row.error|truncate(70) }}</div>
+                          {% if not row.downloadable %}
+                            <span class="status-chip muted"><span class="status-dot"></span>Nur Link</span>
+                          {% else %}
+                            <span class="status-chip {{ row.status|status_class }}">
+                              <span class="status-dot"></span>{{ row.status|status_label }}
+                            </span>
+                            {% if row.status == 'error' and row.error %}
+                              <div class="tiny-error" title="{{ row.error }}">{{ row.error|truncate(70) }}</div>
+                            {% endif %}
                           {% endif %}
                         </td>
                         <td class="actions-col">{{ release_actions(row, compact=true) }}</td>

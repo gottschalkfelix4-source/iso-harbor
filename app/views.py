@@ -84,7 +84,10 @@ def choose_display(system: System, rows: list[dict[str, Any]]) -> dict[str, Any]
     preferred = [row for row in rows if row["channel"] in default_channels] or rows
     main = [row for row in preferred if row["variant"] == system.main_variant.id] or preferred
     arch = [row for row in main if row["arch"] == system.arches[0].id] or main
-    return max(arch, key=lambda row: version_key(row["version"]))
+    return max(
+        arch,
+        key=lambda row: version_key(row.get("sort_version") or row["version"]),
+    )
 
 
 def build_cards(
@@ -143,7 +146,10 @@ def system_groups(system: System, releases: list[dict[str, Any]]) -> list[dict[s
             arch_order.get(item[0][2], 99),
         ),
     ):
-        rows.sort(key=lambda row: version_key(row["version"]), reverse=True)
+        rows.sort(
+            key=lambda row: version_key(row.get("sort_version") or row["version"]),
+            reverse=True,
+        )
         channels = {channel.id: channel for channel in system.channels}
         archived = [row for row in rows[1:] if row["status"] == "ready"]
         groups.append(

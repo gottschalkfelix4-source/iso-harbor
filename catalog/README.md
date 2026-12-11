@@ -15,7 +15,7 @@ python scripts/probe.py --all
 | --- | --- | --- |
 | `id` | ja | Kleinbuchstaben, Ziffern, Bindestriche; entspricht dem Dateinamen |
 | `name` | ja | Anzeigename |
-| `category` | ja | `linux`, `bsd`, `appliance` oder `tool` |
+| `category` | ja | `linux`, `windows`, `bsd`, `appliance` oder `tool` |
 | `section` | nein | Kurze Einordnung, z. B. „Enterprise Linux“ |
 | `description` | nein | Text für Karten und Detailseite |
 | `homepage` | ja | Offizielle Download-/Projektseite |
@@ -204,6 +204,54 @@ Test-Kanal. Dateiname, Größe und SHA-256 kommen direkt aus dem Feed.
 
 `mode: "testing"` nimmt Beta-/RC-Einträge aus `releases/test/` und ignoriert veraltete
 Test-Einträge, deren Major-Version nicht neuer als der neueste stabile Major ist.
+
+### `static`
+
+Feste, redaktionell gepflegte Einträge. Nützlich für Systeme ohne maschinenlesbaren
+Release-Feed, für reine Link-Einträge und für direkte Microsoft-CDN-ISOs.
+
+```json
+{
+  "resolver": "static",
+  "arch": "x86_64",
+  "releases": [
+    {
+      "variant": "client",
+      "version": "Windows 11",
+      "sort_version": "11.0",
+      "filename": "windows-11",
+      "url": "https://www.microsoft.com/en-us/software-download/windows11",
+      "downloadable": false
+    },
+    {
+      "variant": "server-eval",
+      "version": "2025",
+      "sort_version": "2025",
+      "filename": "SERVER_EVAL_x64FRE_en-us.iso",
+      "url": "https://software-static.download.prss.microsoft.com/...iso",
+      "size": 8152356864,
+      "downloadable": true,
+      "checksum_optional": true
+    }
+  ]
+}
+```
+
+| Feld | Pflicht | Bedeutung |
+| --- | --- | --- |
+| `variant` | ja | Muss in `variants` definiert sein |
+| `version` | ja | Anzeigename der Version |
+| `sort_version` | nein | Technische Sortierversion, z. B. `6.1` für Windows 7 |
+| `filename` | nein | Anzeigename; sonst aus der URL abgeleitet |
+| `url` | ja | Offizielle Seite oder direkte Datei-URL |
+| `size` | nein | Bekannte Dateigröße |
+| `sha256` | nein | Nur setzen, wenn die Quelle eine Prüfsumme veröffentlicht |
+| `released_at` | nein | ISO-Datum |
+| `downloadable` | nein | `false` = nur offizieller Link, kein Mirror (Standard: `true`) |
+| `checksum_optional` | nein | `true` = offizielle Quelle ohne SHA-256; Auto-Mirror erlaubt und als ungeprüft markiert |
+
+`static`-Kanäle brauchen keine `files`-Muster. Für `downloadable: false` zeigt die
+Oberfläche ausschließlich „Offizielle Seite“; die Datei wird nie heruntergeladen.
 
 ### `github_releases`
 

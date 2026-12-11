@@ -19,10 +19,11 @@ Offizielle Quellen ──► Resolver ──► SQLite ──► Download-Worker
 
 ## Funktionen
 
-- **22 Systeme ab Werk**: Ubuntu, Debian, Fedora, Linux Mint, Arch, Alpine, Kali, Tails,
+- **23 Systeme ab Werk**: Ubuntu, Debian, Fedora, Linux Mint, Arch, Alpine, Kali, Tails,
   Qubes OS, Rocky Linux, AlmaLinux, die Ubuntu-Flavors Kubuntu, Xubuntu, Lubuntu,
-  Ubuntu MATE und Ubuntu Studio, FreeBSD, OpenBSD, GhostBSD, Proxmox VE, SystemRescue
-  und Rescuezilla.
+  Ubuntu MATE und Ubuntu Studio, FreeBSD, OpenBSD, GhostBSD, Proxmox VE, SystemRescue,
+  Rescuezilla und Windows (NT–11 als offizielle Links, Server/Enterprise-Evaluationen
+  als direkte Microsoft-ISOs).
 - **Automatische Versionserkennung** über Verzeichnis-Indizes, JSON-Feeds, Download-Seiten
   und die GitHub-API. Kein manuelles Nachpflegen von Versionsnummern.
 - **Automatisches Spiegeln**: Ein System wird im Admin aktiviert, die gewünschte Edition,
@@ -161,11 +162,13 @@ data/
 
 ### Prüfsummen und Signaturen
 
-ISO Harbor prüft **SHA-256-Prüfsummen**. Viele Projekte signieren ihre Checksummen-Dateien
-zusätzlich mit GPG, signify oder OpenSSL; diese kryptografische Signaturprüfung ist noch
-nicht implementiert. Die Web-UI behauptet das auch nicht. Tails veröffentlicht nur
-Signaturen und keine SHA-256SUMS – deshalb ist Auto-Mirror für Tails gesperrt; ein
-bewusster manueller Download ist mit Bestätigung möglich.
+ISO Harbor prüft **SHA-256-Prüfsummen**, sofern die Quelle eine veröffentlicht. Viele
+Projekte signieren ihre Checksummen-Dateien zusätzlich mit GPG, signify oder OpenSSL;
+diese kryptografische Signaturprüfung ist noch nicht implementiert. Die Web-UI behauptet
+das auch nicht. Tails veröffentlicht nur Signaturen und keine SHA-256SUMS – deshalb ist
+Auto-Mirror für Tails gesperrt; ein bewusster manueller Download ist mit Bestätigung
+möglich. Microsoft veröffentlicht für die Evaluations-ISOs keine Prüfsummen; diese
+Downloads werden gespiegelt, aber ausdrücklich als „ungeprüft“ angezeigt.
 
 ## Unterstützte Systeme
 
@@ -193,10 +196,30 @@ bewusster manueller Download ist mit Bestätigung möglich.
 | Proxmox VE | Appliance | stable | Installer-ISO | `.sha256` pro Datei |
 | SystemRescue | Tool | stable | ISO | `.sha256` pro Datei |
 | Rescuezilla | Tool | stable | Noble/Oracular/Questing/Resolute | GitHub-Digest |
+| Windows | Windows | official | NT 3.1–11 (Links), Server 2016–2025 Eval, Enterprise 11 Eval | keine / Microsoft-CDN |
 
 Derzeit sind die Definitionen auf **x86-64** ausgelegt. Das Datenmodell und die Resolver
 kennen bereits ARM64, RISC-V und weitere Architekturen; weitere Einträge lassen sich per
 JSON ergänzen.
+
+### Windows
+
+Microsoft stellt nur für einen Teil der Windows-Versionen direkte ISOs bereit:
+
+- **Windows NT 3.1 bis 8.1**: keine offiziellen ISO-Downloads mehr. ISO Harbor listet die
+  Versionen und verlinkt auf die offiziellen Microsoft-Lifecycle-/Download-Seiten.
+- **Windows 10 und 11 (Consumer)**: offizielle Download-Seiten, aber die ISO-Links werden
+  von Microsoft dynamisch erzeugt und laufen nach 24 Stunden ab. Deshalb nur Verlinkung,
+  kein automatischer Mirror.
+- **Windows Server 2016, 2019, 2022, 2025 Evaluation** und **Windows 11 Enterprise
+  Evaluation (LTSC/26H2)**: direkte ISOs vom offiziellen Microsoft-CDN. Diese werden
+  automatisch gespiegelt, wenn die Variante im Admin ausgewählt ist. Microsoft
+  veröffentlicht dafür keine SHA-256-Prüfsumme; die Dateien werden als **ungeprüft**
+  markiert.
+
+Drittanbieter-Archive (WinWorld, Archive.org und ähnliche) werden bewusst nicht
+automatisiert. Für ältere Windows-Versionen müssten rechtmäßig beschaffte ISOs außerhalb
+von ISO Harbor bereitgestellt werden.
 
 ## Konfiguration
 
@@ -300,8 +323,9 @@ Dateien: `GET /files/{release_id}` mit `Range`, `HEAD`, `ETag` und
   hinterlegten Projekt-Servern. Es werden keine Dritt-Mirrors oder Reseller verwendet.
 - **Lizenzrecht**: Die Images bleiben unter der Lizenz des jeweiligen Projekts. Das
   Spiegeln ist bei den meisten freien Systemen ausdrücklich erlaubt, sollte aber vor dem
-  öffentlichen Betrieb geprüft werden. Windows und macOS sind bewusst nicht enthalten,
-  weil einer direkten Weiterverteilung die jeweiligen Lizenzbedingungen entgegenstehen.
+  öffentlichen Betrieb geprüft werden. Windows wird ausschließlich über offizielle
+  Microsoft-Seiten bzw. Microsoft-CDN-Evaluations-ISOs eingebunden; macOS ist nicht
+  enthalten, weil keine offiziellen frei weiterverteilbaren Images existieren.
 - **Keine Signaturprüfung**: SHA-256 erkennt Übertragungsfehler und manipulierte
   Checksummen-Dateien nur, wenn der Hash selbst vertrauenswürdig ist. Für höchste
   Anforderungen GPG-/signify-Verifikation ergänzen (siehe Roadmap).

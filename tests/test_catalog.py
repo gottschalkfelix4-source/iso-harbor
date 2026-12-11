@@ -10,24 +10,30 @@ CATALOG = Path(__file__).resolve().parent.parent / "catalog" / "systems"
 
 def test_shipped_catalog_is_valid():
     catalog = load_catalog(CATALOG)
-    assert len(catalog) == 22
+    assert len(catalog) == 23
     assert {"ubuntu", "debian", "fedora", "freebsd", "openbsd", "proxmox"} <= set(catalog)
     for system in ordered_systems(catalog):
         assert system.variants
         assert system.arches
         assert system.channels
         for channel in system.channels:
-            rules = system.file_rules(channel)
-            assert rules
-            for rule in rules:
-                assert system.variant(rule.variant) is not None
+            if channel.resolver == "static":
+                releases = channel.raw.get("releases", [])
+                assert releases
+                for release in releases:
+                    assert system.variant(release["variant"]) is not None
+            else:
+                rules = system.file_rules(channel)
+                assert rules
+                for rule in rules:
+                    assert system.variant(rule.variant) is not None
 
 
 def test_categories_are_ordered():
     systems = ordered_systems(load_catalog(CATALOG))
     categories = [system.category for system in systems]
     assert categories == sorted(
-        categories, key=lambda item: ["linux", "bsd", "appliance", "tool"].index(item)
+        categories, key=lambda item: ["linux", "windows", "bsd", "appliance", "tool"].index(item)
     )
 
 

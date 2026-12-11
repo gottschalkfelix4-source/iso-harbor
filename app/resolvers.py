@@ -42,6 +42,9 @@ class Candidate:
     size: int | None = None
     released_at: str | None = None
     checksum_url: str | None = None
+    sort_version: str | None = None
+    downloadable: bool = True
+    checksum_optional: bool = False
 
 
 @dataclass(frozen=True)
@@ -134,6 +137,41 @@ def _version_from_match(
     if channel.raw.get("version_from") == "file":
         return None
     return directory_version
+
+
+async def _resolve_static(
+    client: httpx.AsyncClient,
+    system: System,
+    channel: Channel,
+    timeout: float,
+) -> list[Candidate]:
+    candidates: list[Candidate] = []
+    for item in channel.raw.get("releases", []):
+        variant_id = str(item["variant"])
+        arch = normalize_arch(item.get("arch") or channel.arch)
+        if not arch or arch not in {entry.id for entry in system.arches}:
+            log.debug("%s: static release mit unbekannter Architektur übersprungen", system.id)
+            continue
+        url = str(item["url"])
+        filename = str(item.get("filename") or url.rstrip("/").rsplit("/", 1)[-1])
+        candidates.append(
+            Candidate(
+                system_id=system.id,
+                channel=channel.id,
+                version=normalize_version(str(item["version"])),
+                variant=variant_id,
+                arch=arch,
+                filename=filename,
+                url=url,
+                sha256=(item.get("sha256") or "").lower() or None,
+                size=int(item["size"]) if item.get("size") else None,
+                released_at=item.get("released_at"),
+                sort_version=item.get("sort_version"),
+                downloadable=bool(item.get("downloadable", True)),
+                checksum_optional=bool(item.get("checksum_optional", False)),
+            )
+        )
+    return candidates
 
 
 async def _resolve_flat(
@@ -568,6 +606,8 @@ async def resolve_system(
                 found = await _resolve_fedora(client, system, channel, timeout)
             elif channel.resolver == "github_releases":
                 found = await _resolve_github(client, system, channel, timeout, github_token)
+            elif channel.resolver == "static":
+                found = await _resolve_static(client, system, channel, timeout)
             else:  # pragma: no cover - catalog validation prevents this
                 raise ResolverError(f"Unbekannter Resolver {channel.resolver!r}")
             candidates.extend(found)

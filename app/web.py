@@ -100,7 +100,19 @@ async def system_detail(request: Request, system_id: str):
         "release_count": len(releases),
         "ready_count": len(ready_rows),
         "ready_bytes": sum(int(row.get("size") or 0) for row in ready_rows),
-        "missing_checksums": any(not group["latest"].get("sha256") for group in groups),
+        "missing_checksums": any(
+            group["latest"].get("downloadable", 1)
+            and not group["latest"].get("sha256")
+            and not group["latest"].get("checksum_optional")
+            for group in groups
+        ),
+        "link_only": any(not group["latest"].get("downloadable", 1) for group in groups),
+        "unverified_sources": any(
+            group["latest"].get("downloadable", 1)
+            and not group["latest"].get("sha256")
+            and group["latest"].get("checksum_optional")
+            for group in groups
+        ),
     }
     return render(request, "system.html", context)
 

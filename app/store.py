@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS releases (
     system_id       TEXT NOT NULL,
     channel         TEXT NOT NULL,
     version         TEXT NOT NULL,
+    sort_version    TEXT,
     variant         TEXT NOT NULL,
     arch            TEXT NOT NULL,
     filename        TEXT NOT NULL,
@@ -42,6 +43,8 @@ CREATE TABLE IF NOT EXISTS releases (
     sha256          TEXT,
     checksum_url    TEXT,
     released_at     TEXT,
+    downloadable     INTEGER NOT NULL DEFAULT 1,
+    checksum_optional INTEGER NOT NULL DEFAULT 0,
     status          TEXT NOT NULL DEFAULT 'remote',
     local_path      TEXT,
     verified        INTEGER NOT NULL DEFAULT 0,
@@ -83,6 +86,17 @@ _SCHEMA_FIXES = (
         "force_unverified",
         "ALTER TABLE releases ADD COLUMN force_unverified INTEGER NOT NULL DEFAULT 0",
     ),
+    ("releases", "sort_version", "ALTER TABLE releases ADD COLUMN sort_version TEXT"),
+    (
+        "releases",
+        "downloadable",
+        "ALTER TABLE releases ADD COLUMN downloadable INTEGER NOT NULL DEFAULT 1",
+    ),
+    (
+        "releases",
+        "checksum_optional",
+        "ALTER TABLE releases ADD COLUMN checksum_optional INTEGER NOT NULL DEFAULT 0",
+    ),
     (
         "system_state",
         "channels",
@@ -103,11 +117,14 @@ _STATE_FIELDS = {
 
 _RELEASE_FIELDS = {
     "version",
+    "sort_version",
     "url",
     "size",
     "sha256",
     "checksum_url",
     "released_at",
+    "downloadable",
+    "checksum_optional",
     "status",
     "local_path",
     "verified",
@@ -257,6 +274,12 @@ class Store:
                 values["checksum_url"] = data["checksum_url"]
             if data.get("released_at"):
                 values["released_at"] = data["released_at"]
+            if data.get("sort_version") is not None:
+                values["sort_version"] = data["sort_version"]
+            if data.get("downloadable") is not None:
+                values["downloadable"] = 1 if data["downloadable"] else 0
+            if data.get("checksum_optional") is not None:
+                values["checksum_optional"] = 1 if data["checksum_optional"] else 0
             changed = bool(
                 existing.get("sha256")
                 and data.get("sha256")
@@ -273,13 +296,15 @@ class Store:
         with self.connect() as connection:
             cursor = connection.execute(
                 "INSERT INTO releases "
-                "(system_id, channel, version, variant, arch, filename, url, size, sha256, "
-                " checksum_url, released_at, status, first_seen, updated_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'remote', ?, ?)",
+                "(system_id, channel, version, sort_version, variant, arch, filename, "
+                " url, size, sha256, checksum_url, released_at, downloadable, "
+                " checksum_optional, status, first_seen, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'remote', ?, ?)",
                 (
                     data["system_id"],
                     data["channel"],
                     data["version"],
+                    data.get("sort_version"),
                     data["variant"],
                     data["arch"],
                     data["filename"],
@@ -288,6 +313,8 @@ class Store:
                     data.get("sha256"),
                     data.get("checksum_url"),
                     data.get("released_at"),
+                    1 if data.get("downloadable", True) else 0,
+                    1 if data.get("checksum_optional", False) else 0,
                     now,
                     now,
                 ),
@@ -327,7 +354,7 @@ class Store:
             rows = [
                 dict(row)
                 for row in connection.execute(
-                    "SELECT id, channel, variant, arch, version, released_at "
+                    "SELECT id, channel, variant, arch, version, sort_version, released_at "
                     "FROM releases WHERE system_id = ?",
                     (system_id,),
                 ).fetchall()
@@ -341,7 +368,7 @@ class Store:
                 best = max(
                     group_rows,
                     key=lambda row: (
-                        version_key(row["version"]),
+                        version_key(row.get("sort_version") or row["version"]),
                         row.get("released_at") or "",
                         row["id"],
                     ),
@@ -374,7 +401,7 @@ class Store:
             rows = connection.execute(
                 f"SELECT * FROM releases WHERE system_id = ? AND is_latest = 1 "
                 f"AND channel IN ({channel_marks}) AND variant IN ({variant_marks}) "
-                f"AND arch IN ({arch_marks}) "
+                f"AND arch IN ({arch_marks}) AND downloadable = 1 "
                 "AND status NOT IN ('queued', 'downloading', 'verifying', 'ready') "
                 "AND (status != 'error' OR attempts < 3) "
                 "ORDER BY id",
@@ -421,7 +448,10 @@ class Store:
                 (system_id, channel, variant, arch),
             ).fetchall()
         result = [dict(row) for row in rows]
-        result.sort(key=lambda row: version_key(row["version"]), reverse=True)
+        result.sort(
+            key=lambda row: version_key(row.get("sort_version") or row["version"]),
+            reverse=True,
+        )
         return result
 
     def failed_releases(self, limit: int = 50) -> list[dict[str, Any]]:

@@ -14,12 +14,13 @@ from pathlib import Path
 
 CATEGORY_LABELS: dict[str, str] = {
     "linux": "Linux",
+    "windows": "Windows",
     "bsd": "BSD",
     "appliance": "Appliances",
     "tool": "Tools",
 }
 
-CATEGORY_ORDER = ["linux", "bsd", "appliance", "tool"]
+CATEGORY_ORDER = ["linux", "windows", "bsd", "appliance", "tool"]
 
 RESOLVERS = {
     "flat_directory",
@@ -28,6 +29,7 @@ RESOLVERS = {
     "archlinux",
     "fedora",
     "github_releases",
+    "static",
 }
 
 ARCH_NAMES = {
@@ -166,6 +168,8 @@ class System:
 
 
 def parse_file_rules(channel_raw: dict, system: System) -> list[FileRule]:
+    if channel_raw.get("resolver") == "static":
+        return []
     rules: list[FileRule] = []
     for raw_rule in channel_raw.get("files", []):
         variant_id = raw_rule.get("variant")
@@ -279,12 +283,32 @@ def _load_system(path: Path) -> System:
     if sum(1 for item in channels if item.default) > 1:
         raise CatalogError(f"{where}: nur ein Standardkanal erlaubt")
 
-    # Every variant should be reachable through at least one file rule.
-    covered = {
-        rule.variant
-        for channel in channels
-        for rule in parse_file_rules(channel.raw, _DummySystem(system_id, variants))
-    }
+    # Every variant should be reachable through a file rule or a static release.
+    covered: set[str] = set()
+    for channel in channels:
+        if channel.resolver == "static":
+            raw_releases = channel.raw.get("releases")
+            if not isinstance(raw_releases, list) or not raw_releases:
+                raise CatalogError(
+                    f"{where}/{channel.id}: static benötigt eine nicht-leere releases-Liste"
+                )
+            for item in raw_releases:
+                variant_id = item.get("variant")
+                if variant_id not in seen_variants:
+                    raise CatalogError(
+                        f"{where}/{channel.id}: unbekannte Variante {variant_id!r} in releases"
+                    )
+                if not item.get("version"):
+                    raise CatalogError(f"{where}/{channel.id}: static release ohne version")
+                if not item.get("url"):
+                    raise CatalogError(f"{where}/{channel.id}: static release ohne url")
+                covered.add(variant_id)
+        else:
+            covered.update(
+                rule.variant
+                for rule in parse_file_rules(channel.raw, _DummySystem(system_id, variants))
+            )
+
     missing = seen_variants - covered
     if missing:
         raise CatalogError(f"{where}: Varianten ohne Dateimuster: {', '.join(sorted(missing))}")

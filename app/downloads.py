@@ -85,11 +85,15 @@ class DownloadManager:
         release = self.store.get_release(release_id)
         if not release:
             return False
+        if not release.get("downloadable", 1):
+            return False
         if release["status"] in {"ready", "downloading", "verifying"}:
             return False
         if release_id in self._queued:
             return False
-        allow_unverified = bool(release.get("force_unverified"))
+        allow_unverified = bool(release.get("force_unverified")) or bool(
+            release.get("checksum_optional")
+        )
         if (
             self.settings.require_checksum
             and not release.get("sha256")
@@ -173,6 +177,10 @@ class DownloadManager:
         release = self.store.get_release(release_id)
         if not release:
             return
+        if not release.get("downloadable", 1):
+            raise RuntimeError(
+                "Für diesen Eintrag gibt es keine direkte Datei, nur eine offizielle Seite."
+            )
         system = self.systems.get(release["system_id"])
         if not system:
             self.store.update_release(release_id, status="error", error="System nicht im Katalog")
@@ -304,7 +312,11 @@ class DownloadManager:
                     f"erhalten {digest[:16]}…)"
                 )
             verified = True
-        elif self.settings.require_checksum and not release.get("force_unverified"):
+        elif (
+            self.settings.require_checksum
+            and not release.get("force_unverified")
+            and not release.get("checksum_optional")
+        ):
             part.unlink(missing_ok=True)
             raise RuntimeError(
                 "Für diese Datei ist keine SHA-256-Prüfsumme veröffentlicht; "
@@ -363,7 +375,7 @@ class DownloadManager:
 
             group_rows.sort(
                 key=lambda row: (
-                    version_key(row["version"]),
+                    version_key(row.get("sort_version") or row["version"]),
                     row.get("downloaded_at") or "",
                     row["id"],
                 ),

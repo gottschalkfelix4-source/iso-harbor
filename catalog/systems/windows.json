@@ -1,0 +1,196 @@
+{
+  "id": "windows",
+  "name": "Windows",
+  "category": "windows",
+  "section": "Microsoft",
+  "description": "Windows-Clientversionen von NT bis 11 sowie offizielle Evaluations-ISOs für Windows Server und Windows Enterprise.",
+  "homepage": "https://www.microsoft.com/en-us/software-download",
+  "color": "#0078D4",
+  "featured": true,
+  "variants": [
+    {"id": "client", "name": "Windows Client (NT – 11)", "main": true},
+    {"id": "server-eval", "name": "Server Evaluation (2016 – 2025)"},
+    {"id": "enterprise-eval", "name": "Enterprise Evaluation (11)"}
+  ],
+  "arches": [{"id": "x86_64", "name": "x86-64"}],
+  "channels": [
+    {
+      "id": "official",
+      "name": "Offizielle Microsoft-Quellen",
+      "default": true,
+      "resolver": "static",
+      "arch": "x86_64",
+      "releases": [
+        {
+          "variant": "client",
+          "version": "NT 3.1",
+          "sort_version": "3.1",
+          "filename": "windows-nt-3.1",
+          "url": "https://learn.microsoft.com/en-us/lifecycle/",
+          "released_at": "1993-07-27",
+          "downloadable": false
+        },
+        {
+          "variant": "client",
+          "version": "NT 3.5",
+          "sort_version": "3.5",
+          "filename": "windows-nt-3.5",
+          "url": "https://learn.microsoft.com/en-us/lifecycle/",
+          "released_at": "1994-09-21",
+          "downloadable": false
+        },
+        {
+          "variant": "client",
+          "version": "NT 3.51",
+          "sort_version": "3.51",
+          "filename": "windows-nt-3.51",
+          "url": "https://learn.microsoft.com/en-us/lifecycle/",
+          "released_at": "1995-05-30",
+          "downloadable": false
+        },
+        {
+          "variant": "client",
+          "version": "NT 4.0",
+          "sort_version": "4.0",
+          "filename": "windows-nt-4.0",
+          "url": "https://learn.microsoft.com/en-us/lifecycle/",
+          "released_at": "1996-08-24",
+          "downloadable": false
+        },
+        {
+          "variant": "client",
+          "version": "2000",
+          "sort_version": "5.0",
+          "filename": "windows-2000",
+          "url": "https://learn.microsoft.com/en-us/lifecycle/",
+          "released_at": "2000-02-17",
+          "downloadable": false
+        },
+        {
+          "variant": "client",
+          "version": "XP",
+          "sort_version": "5.1",
+          "filename": "windows-xp",
+          "url": "https://learn.microsoft.com/en-us/lifecycle/",
+          "released_at": "2001-10-25",
+          "downloadable": false
+        },
+        {
+          "variant": "client",
+          "version": "Vista",
+          "sort_version": "6.0",
+          "filename": "windows-vista",
+          "url": "https://learn.microsoft.com/en-us/lifecycle/",
+          "released_at": "2007-01-30",
+          "downloadable": false
+        },
+        {
+          "variant": "client",
+          "version": "7",
+          "sort_version": "6.1",
+          "filename": "windows-7",
+          "url": "https://www.microsoft.com/en-us/software-download/windows7",
+          "released_at": "2009-10-22",
+          "downloadable": false
+        },
+        {
+          "variant": "client",
+          "version": "8",
+          "sort_version": "6.2",
+          "filename": "windows-8",
+          "url": "https://www.microsoft.com/en-us/software-download/windows8ISO",
+          "released_at": "2012-10-26",
+          "downloadable": false
+        },
+        {
+          "variant": "client",
+          "version": "8.1",
+          "sort_version": "6.3",
+          "filename": "windows-8.1",
+          "url": "https://www.microsoft.com/en-us/software-download/windows8ISO",
+          "released_at": "2013-10-17",
+          "downloadable": false
+        },
+        {
+          "variant": "client",
+          "version": "10",
+          "sort_version": "10.0",
+          "filename": "windows-10",
+          "url": "https://www.microsoft.com/en-us/software-download/windows10iso",
+          "released_at": "2015-07-29",
+          "downloadable": false
+        },
+        {
+          "variant": "client",
+          "version": "11",
+          "sort_version": "11.0",
+          "filename": "windows-11",
+          "url": "https://www.microsoft.com/en-us/software-download/windows11",
+          "released_at": "2021-10-05",
+          "downloadable": false
+        },
+        {
+          "variant": "server-eval",
+          "version": "2016",
+          "sort_version": "2016",
+          "filename": "Windows_Server_2016_Datacenter_EVAL_en-us_14393_refresh.ISO",
+          "url": "https://software-download.microsoft.com/download/pr/Windows_Server_2016_Datacenter_EVAL_en-us_14393_refresh.ISO",
+          "size": 6972221440,
+          "downloadable": true,
+          "checksum_optional": true
+        },
+        {
+          "variant": "server-eval",
+          "version": "2019",
+          "sort_version": "2019",
+          "filename": "17763.3650.221105-1748.rs5_release_svc_refresh_SERVER_EVAL_x64FRE_en-us.iso",
+          "url": "https://software-static.download.prss.microsoft.com/dbazure/988969d5-f34g-4e03-ac9d-1f9786c66749/17763.3650.221105-1748.rs5_release_svc_refresh_SERVER_EVAL_x64FRE_en-us.iso",
+          "size": 5652088832,
+          "downloadable": true,
+          "checksum_optional": true
+        },
+        {
+          "variant": "server-eval",
+          "version": "2022",
+          "sort_version": "2022",
+          "filename": "SERVER_EVAL_x64FRE_en-us.iso",
+          "url": "https://software-static.download.prss.microsoft.com/sg/download/888969d5-f34g-4e03-ac9d-1f9786c66749/SERVER_EVAL_x64FRE_en-us.iso",
+          "size": 5044094976,
+          "downloadable": true,
+          "checksum_optional": true
+        },
+        {
+          "variant": "server-eval",
+          "version": "2025",
+          "sort_version": "2025",
+          "filename": "26100.32230.260111-0550.lt_release_svc_refresh_SERVER_EVAL_x64FRE_en-us.iso",
+          "url": "https://software-static.download.prss.microsoft.com/dbazure/998969d5-f34g-4e03-ac9d-1f9786c66749/26100.32230.260111-0550.lt_release_svc_refresh_SERVER_EVAL_x64FRE_en-us.iso",
+          "size": 8152356864,
+          "downloadable": true,
+          "checksum_optional": true
+        },
+        {
+          "variant": "enterprise-eval",
+          "version": "11 LTSC",
+          "sort_version": "11.0",
+          "filename": "26100.1742.240906-0331.ge_release_svc_refresh_CLIENT_LTSC_EVAL_x64FRE_en-us.iso",
+          "url": "https://software-static.download.prss.microsoft.com/dbazure/888969d5-f34g-4e03-ac9d-1f9786c66749/26100.1742.240906-0331.ge_release_svc_refresh_CLIENT_LTSC_EVAL_x64FRE_en-us.iso",
+          "size": 5112850432,
+          "downloadable": true,
+          "checksum_optional": true
+        },
+        {
+          "variant": "enterprise-eval",
+          "version": "11 26H2",
+          "sort_version": "11.2",
+          "filename": "26300.9457.260913-1737.26h2_ge_release_svc_refresh_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-us.iso",
+          "url": "https://software-static.download.prss.microsoft.com/dbazure/26300.9457.260913-1737.26h2_ge_release_svc_refresh_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-us.iso",
+          "size": 8225329152,
+          "downloadable": true,
+          "checksum_optional": true
+        }
+      ]
+    }
+  ],
+  "notes": "Windows NT bis 8.1 werden von Microsoft nicht mehr als direkte ISOs angeboten; diese Einträge verlinken nur auf offizielle Microsoft-Seiten. Windows Server und Windows Enterprise Evaluation sind direkte Microsoft-CDN-ISOs ohne veröffentlichte SHA-256-Prüfsumme und werden deshalb als ungeprüft gespiegelt. Windows 10/11-Consumer-ISOs vergibt Microsoft nur über dynamische, 24 Stunden gültige Downloadseiten; automatisches Spiegeln ist dafür nicht möglich."
+}

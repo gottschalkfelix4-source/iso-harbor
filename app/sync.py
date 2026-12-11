@@ -158,7 +158,14 @@ class SyncManager:
         rows = self.store.queueable_latest(system.id, channels, variants, arches)
         queued = 0
         for row in rows:
-            if self.settings.require_checksum and not row.get("sha256"):
+            if not row.get("downloadable", 1):
+                log.debug("%s: %s ist nur ein offizieller Link", system.id, row["filename"])
+                continue
+            if (
+                self.settings.require_checksum
+                and not row.get("sha256")
+                and not row.get("checksum_optional")
+            ):
                 log.debug(
                     "%s: %s hat keine Prüfsumme, wird nicht automatisch geladen",
                     system.id,
@@ -250,6 +257,7 @@ class SyncManager:
                     "system_id": candidate.system_id,
                     "channel": candidate.channel,
                     "version": candidate.version,
+                    "sort_version": candidate.sort_version,
                     "variant": candidate.variant,
                     "arch": candidate.arch,
                     "filename": candidate.filename,
@@ -258,6 +266,8 @@ class SyncManager:
                     "sha256": candidate.sha256,
                     "checksum_url": candidate.checksum_url,
                     "released_at": candidate.released_at,
+                    "downloadable": candidate.downloadable,
+                    "checksum_optional": candidate.checksum_optional,
                 }
             )
             if created:
