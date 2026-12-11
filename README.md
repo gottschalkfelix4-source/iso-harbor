@@ -98,11 +98,35 @@ docker run -d --name iso-harbor \
 
 ### Unraid
 
+**Ein-Zeilen-Installation** im Unraid-Terminal (als root):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/install.sh | bash
+```
+
+Der Installer lädt das Image, legt `/mnt/user/appdata/iso-harbor` an, ersetzt einen
+vorhandenen Container gleichen Namens (Daten bleiben erhalten) und gibt das Admin-Passwort
+aus. Anderer Port:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/install.sh | PORT=8090 bash
+```
+
+Reiner Docker-Befehl ohne Installer:
+
+```bash
+docker run -d --name ISO-Harbor --restart unless-stopped --init \
+  -p 8080:8080 \
+  -v /mnt/user/appdata/iso-harbor:/data \
+  -e PUID=99 -e PGID=100 \
+  ghcr.io/gottschalkfelix4-source/iso-harbor:latest
+```
+
 Ein fertiges Unraid-Template liegt unter [`unraid/iso-harbor.xml`](unraid/iso-harbor.xml).
 Es konfiguriert PUID/PGID (`99/100`), den WebUI-Port `8080`, das Appdata-Verzeichnis
 `/mnt/user/appdata/iso-harbor` und alle wichtigen Umgebungsvariablen.
 
-Installation:
+Alternativ per Template-Repository:
 
 1. **Docker → Template Repositories** öffnen.
 2. Diese Repository-URL hinzufügen:

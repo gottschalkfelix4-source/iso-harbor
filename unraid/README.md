@@ -3,6 +3,30 @@
 The template `iso-harbor.xml` installs ISO Harbor from the prebuilt container image
 `ghcr.io/gottschalkfelix4-source/iso-harbor:latest`.
 
+## One-liner (Unraid terminal)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/install.sh | bash
+```
+
+The installer pulls the image, creates `/mnt/user/appdata/iso-harbor`, replaces an
+existing container with the same name (the data directory is kept), and prints the
+generated admin password. Use a different port with:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/install.sh | PORT=8090 bash
+```
+
+Optional settings can be exported before the pipe, for example:
+
+```bash
+SYNC_INTERVAL_HOURS=12 DOWNLOAD_WORKERS=4 \
+  bash -c 'curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/install.sh | bash'
+```
+
+The data directory is never deleted. For a customized existing installation, prefer the
+Unraid template so port, paths and variables are preserved.
+
 ## Install
 
 ### Template repository (recommended)
