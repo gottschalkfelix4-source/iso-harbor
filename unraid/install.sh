@@ -132,3 +132,9 @@ echo "  WebUI:  http://$unraid_ip:$PORT"
 echo "  Logs:   docker logs -f $CONTAINER_NAME"
 echo "  Daten:  $DATA_DIR"
 echo
+echo "Hinweis: Dieser Weg installiert kein Unraid-Template. Wenn du den"
+echo "Container über die Unraid-UI verwalten willst, nutze stattdessen:"
+echo "  curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/install-template.sh | bash"
+echo "  → Docker → Add Container → Template: iso-harbor"
+echo "  (vorher ggf. 'docker rm -f $CONTAINER_NAME', damit es keinen Namenskonflikt gibt)"
+echo

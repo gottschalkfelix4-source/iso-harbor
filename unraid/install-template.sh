@@ -39,8 +39,18 @@ if ! curl -fsSL "$TEMPLATE_URL" -o "$tmp"; then
     exit 1
 fi
 
-if ! grep -q '<Container version="2">' "$tmp" || ! grep -q '<Name>iso-harbor</Name>' "$tmp"; then
-    red "Die geladene Datei sieht nicht wie ein ISO-Harbor-Template aus."
+size="$(wc -c < "$tmp" | tr -d ' ')"
+if [ "$size" -lt 2000 ]; then
+    red "Heruntergeladene Datei zu klein (${size} Bytes) – Abbruch."
+    exit 1
+fi
+
+# Tolerant gegenüber älteren Tags (vor der Umbenennung hieß das Template
+# ISO-Harbor mit Großbuchstaben).
+if ! grep -qi '<Container version="2">' "$tmp" \
+   || ! grep -qi '<Repository>ghcr.io/gottschalkfelix4-source/iso-harbor' "$tmp"; then
+    red "Die geladene Datei ist kein ISO-Harbor-Template. Erste Zeilen:"
+    sed -n '1,6p' "$tmp" >&2
     exit 1
 fi
 
@@ -53,7 +63,9 @@ mv "$tmp" "$TARGET"
 chmod 644 "$TARGET"
 trap - EXIT
 
-green "Template installiert: $TARGET"
+green "Template installiert: $TARGET (${size} Bytes)"
+echo "Vorschau:"
+sed -n '1,10p' "$TARGET"
 echo
 echo "Nächster Schritt in Unraid:"
 echo "  Docker → Add Container → Template: iso-harbor auswählen"
