@@ -98,7 +98,16 @@ docker run -d --name iso-harbor \
 
 ### Unraid
 
-**Ein-Zeilen-Installation** im Unraid-Terminal (als root):
+**Template per Einzeiler installieren** (empfohlen, Unraid-verwalteter Container):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/install-template.sh | bash
+```
+
+Danach in Unraid: **Docker → Add Container → Template: ISO-Harbor** auswählen und
+installieren. Das Template bleibt in der Unraid-UI verwaltbar.
+
+**Container direkt per Einzeiler installieren** (ohne Template-UI):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/install.sh | bash

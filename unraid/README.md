@@ -3,7 +3,25 @@
 The template `iso-harbor.xml` installs ISO Harbor from the prebuilt container image
 `ghcr.io/gottschalkfelix4-source/iso-harbor:latest`.
 
-## One-liner (Unraid terminal)
+## One-liner: template
+
+Installs the template into `/boot/config/plugins/dockerMan/templates-user/`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/install-template.sh | bash
+```
+
+Afterwards choose **Docker → Add Container → Template → ISO-Harbor** and click Apply.
+This keeps the container managed by Unraid.
+
+Optional: pin a release or change the target directory.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/install-template.sh | REF=v0.2.0 bash
+curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/install-template.sh | TEMPLATE_DIR=/tmp/templates bash
+```
+
+## One-liner: container only
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/install.sh | bash
