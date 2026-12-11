@@ -104,7 +104,7 @@ docker run -d --name iso-harbor \
 curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/install-template.sh | bash
 ```
 
-Danach in Unraid: **Docker → Add Container → Template: ISO-Harbor** auswählen und
+Danach in Unraid: **Docker → Add Container → Template: iso-harbor** auswählen und
 installieren. Das Template bleibt in der Unraid-UI verwaltbar.
 
 **Container direkt per Einzeiler installieren** (ohne Template-UI):
@@ -124,7 +124,7 @@ curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/
 Reiner Docker-Befehl ohne Installer:
 
 ```bash
-docker run -d --name ISO-Harbor --restart unless-stopped --init \
+docker run -d --name iso-harbor --restart unless-stopped --init \
   -p 8080:8080 \
   -v /mnt/user/appdata/iso-harbor:/data \
   -e PUID=99 -e PGID=100 \
@@ -133,28 +133,39 @@ docker run -d --name ISO-Harbor --restart unless-stopped --init \
 
 Ein fertiges Unraid-Template liegt unter [`unraid/iso-harbor.xml`](unraid/iso-harbor.xml).
 Es konfiguriert PUID/PGID (`99/100`), den WebUI-Port `8080`, das Appdata-Verzeichnis
-`/mnt/user/appdata/iso-harbor` und alle wichtigen Umgebungsvariablen.
+`/mnt/user/appdata/iso-harbor` und alle wichtigen Umgebungsvariablen. Das Template
+verweist auf das öffentliche GHCR-Image (`ghcr.io/gottschalkfelix4-source/iso-harbor:latest`,
+multi-arch amd64/arm64).
 
-Alternativ per Template-Repository:
+Manuell ohne Einzeiler:
 
-1. **Docker → Template Repositories** öffnen.
-2. Diese Repository-URL hinzufügen:
+```bash
+wget -O /boot/config/plugins/dockerMan/templates-user/iso-harbor.xml \
+  https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/iso-harbor.xml
+```
 
-   ```
-   https://github.com/gottschalkfelix4-source/iso-harbor
-   ```
+Danach **Docker → Add Container → Template: iso-harbor**. Nach dem Start das
+Admin-Passwort lesen:
 
-3. Auf **Docker → Add Container** wechseln und **ISO-Harbor** als Template wählen.
-4. Nach dem Start das Admin-Passwort lesen:
+```bash
+cat /mnt/user/appdata/iso-harbor/admin-password.txt
+```
 
-   ```bash
-   cat /mnt/user/appdata/iso-harbor/admin-password.txt
-   ```
+> Hinweis: In aktuellen Unraid-Versionen lädt **„Docker → Template Repositories“**
+> keine Templates mehr. Der Weg ist der Einzeiler oben oder Community Applications.
 
-Alternativ lässt sich die XML direkt herunterladen und unter
-`/boot/config/plugins/dockerMan/templates-user/` ablegen. Details:
-[`unraid/README.md`](unraid/README.md). Das GHCR-Image ist öffentlich und
-multi-arch (amd64/arm64) verfügbar.
+### Community Applications (optional)
+
+Das Repository ist für eine CA-Listung vorbereitet (`unraid/ca_profile.xml`). Für die
+Aufnahme in **Apps**:
+
+1. GitHub-Repo mit 2FA sichern.
+2. Einen Support-Thread im Unraid-Forum anlegen; dann `<Support>` im Template und
+   `<Forum>` in `unraid/ca_profile.xml` auf die Thread-URL setzen.
+3. Das CA-Formular ausfüllen:
+   `https://form.asana.com/?k=qtIUrf5ydiXvXzPI57BiJw&d=714739274360802`
+4. Nach ca. 48 Stunden in **Apps → Statistics → Repositories** prüfen; CA liest
+   Template-Änderungen danach alle 2 Stunden automatisch ein.
 
 ## Wie die Automatik funktioniert
 

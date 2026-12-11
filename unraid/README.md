@@ -11,7 +11,7 @@ Installs the template into `/boot/config/plugins/dockerMan/templates-user/`:
 curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/install-template.sh | bash
 ```
 
-Afterwards choose **Docker → Add Container → Template → ISO-Harbor** and click Apply.
+Afterwards choose **Docker → Add Container → Template → iso-harbor** and click Apply.
 This keeps the container managed by Unraid.
 
 Optional: pin a release or change the target directory.
@@ -47,30 +47,34 @@ Unraid template so port, paths and variables are preserved.
 
 ## Install
 
-### Template repository (recommended)
+### One-liner: template
 
-1. In Unraid open **Docker → Template Repositories**.
-2. Add this repository URL:
+Installs the template into `/boot/config/plugins/dockerMan/templates-user/`:
 
-   ```
-   https://github.com/gottschalkfelix4-source/iso-harbor
-   ```
-
-3. Save and switch back to **Docker → Add Container**.
-4. Choose **ISO-Harbor** from the template dropdown.
-5. Adjust port, appdata path and download workers if needed, then create the container.
-6. Open the WebUI at `http://<unraid-ip>:8080`.
-
-### Direct template XML
-
-Download the XML from:
-
-```
-https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/iso-harbor.xml
+```bash
+curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/install-template.sh | bash
 ```
 
-Place it in `/boot/config/plugins/dockerMan/templates-user/` (or paste it into the
-template editor on the Docker page), then create the container.
+Afterwards choose **Docker → Add Container → Template → iso-harbor** and click Apply.
+This keeps the container managed by Unraid.
+
+Optional: pin a release or change the target directory.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/install-template.sh | REF=v0.2.0 bash
+curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/install-template.sh | TEMPLATE_DIR=/tmp/templates bash
+```
+
+### Manual wget
+
+```bash
+wget -O /boot/config/plugins/dockerMan/templates-user/iso-harbor.xml \
+  https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/iso-harbor.xml
+```
+
+Note: current Unraid releases no longer download templates from
+**Docker → Template Repositories**; use the one-liner, the `wget` command above or
+Community Applications.
 
 ## Defaults
 
@@ -95,7 +99,7 @@ cat /mnt/user/appdata/iso-harbor/admin-password.txt
 or from the container log:
 
 ```bash
-docker logs ISO-Harbor
+docker logs iso-harbor
 ```
 
 Then open the WebUI, go to **Admin**, follow a system and enable automatic mirroring.

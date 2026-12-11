@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Maintainer>
+  <Icon>https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/iso-harbor.png</Icon>
+  <Profile>
+    ISO Harbor ist ein selbst gehostetes Portal für Betriebssystem-Images. Release-Erkennung
+    über offizielle Quellen, automatisches Spiegeln, SHA-256-Verifikation und lokaler
+    Mirror. MIT-lizenziert, keine Drittanbieter-Archive.
+  </Profile>
+  <Forum>https://github.com/gottschalkfelix4-source/iso-harbor/issues</Forum>
+</Maintainer>

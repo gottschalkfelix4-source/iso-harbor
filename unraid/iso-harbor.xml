@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <Container version="2">
-  <Name>ISO-Harbor</Name>
+  <Name>iso-harbor</Name>
   <Repository>ghcr.io/gottschalkfelix4-source/iso-harbor:latest</Repository>
   <Registry>https://ghcr.io/</Registry>
   <Network>bridge</Network>
@@ -10,7 +10,7 @@
   <Support>https://github.com/gottschalkfelix4-source/iso-harbor/issues</Support>
   <Project>https://github.com/gottschalkfelix4-source/iso-harbor</Project>
   <Overview>ISO Harbor tracks official operating-system download sources, mirrors new releases automatically, verifies SHA-256 checksums and serves the images from your own server. Includes 23 systems: Ubuntu, Debian, Fedora, Linux Mint, Arch, Alpine, Kali, Tails, Qubes OS, Rocky Linux, AlmaLinux, the Ubuntu flavors, FreeBSD, OpenBSD, GhostBSD, Proxmox VE, SystemRescue, Rescuezilla and Windows (official links plus Server/Enterprise evaluation ISOs from Microsoft's CDN).</Overview>
-  <Category>Tools: Utilities</Category>
+  <Category>Tools:Utilities</Category>
   <WebUI>http://[IP]:[PORT:8080]/</WebUI>
   <TemplateURL>https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/iso-harbor.xml</TemplateURL>
   <Icon>https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/iso-harbor.png</Icon>

@@ -6,7 +6,7 @@
 #   curl -fsSL https://raw.githubusercontent.com/gottschalkfelix4-source/iso-harbor/main/unraid/install.sh | bash
 #
 # Optional environment variables:
-#   PORT=8090 DATA_DIR=/mnt/user/appdata/iso-harbor CONTAINER_NAME=ISO-Harbor
+#   PORT=8090 DATA_DIR=/mnt/user/appdata/iso-harbor CONTAINER_NAME=iso-harbor
 #   PUID=99 PGID=100 ADMIN_PASSWORD=... GITHUB_TOKEN=...
 #   SYNC_INTERVAL_HOURS=6 DOWNLOAD_WORKERS=2 MIN_FREE_GB=10
 #   REQUIRE_CHECKSUM=true SECURE_COOKIES=false PUBLIC_URL=...
@@ -16,7 +16,7 @@
 set -euo pipefail
 
 IMAGE="${IMAGE:-ghcr.io/gottschalkfelix4-source/iso-harbor:latest}"
-CONTAINER_NAME="${CONTAINER_NAME:-ISO-Harbor}"
+CONTAINER_NAME="${CONTAINER_NAME:-iso-harbor}"
 DATA_DIR="${DATA_DIR:-/mnt/user/appdata/iso-harbor}"
 PORT="${PORT:-8080}"
 PUID="${PUID:-99}"

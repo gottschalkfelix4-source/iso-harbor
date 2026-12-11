@@ -39,7 +39,7 @@ if ! curl -fsSL "$TEMPLATE_URL" -o "$tmp"; then
     exit 1
 fi
 
-if ! grep -q '<Container version="2">' "$tmp" || ! grep -q '<Name>ISO-Harbor</Name>' "$tmp"; then
+if ! grep -q '<Container version="2">' "$tmp" || ! grep -q '<Name>iso-harbor</Name>' "$tmp"; then
     red "Die geladene Datei sieht nicht wie ein ISO-Harbor-Template aus."
     exit 1
 fi
@@ -56,7 +56,7 @@ trap - EXIT
 green "Template installiert: $TARGET"
 echo
 echo "Nächster Schritt in Unraid:"
-echo "  Docker → Add Container → Template: ISO-Harbor auswählen"
+echo "  Docker → Add Container → Template: iso-harbor auswählen"
 echo "  Danach Port/Appdata prüfen und auf „Apply“ klicken."
 echo
 echo "Das Template nutzt standardmäßig:"
